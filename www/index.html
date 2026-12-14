@@ -1,0 +1,914 @@
+ 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Tasbih Pro</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; font-family: sans-serif; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background-color: #120f0a; color: #f5f5f4; }
+  body { display: flex; flex-direction: column; transition: background 0.3s, color 0.3s; }
+
+  body.t-gold { background: #120f0a; color: #f5f5f4; --acc: #f59e0b; --card: #1e1911; --brd: rgba(245,158,11,0.35); }
+  body.t-emerald { background: #061712; color: #ecfdf5; --acc: #10b981; --card: #0c2920; --brd: rgba(16,185,129,0.35); }
+  body.t-sapphire { background: #08101c; color: #eff6ff; --acc: #38bdf8; --card: #101e33; --brd: rgba(56,189,248,0.35); }
+  body.light { background: #eef2f6 !important; color: #111827 !important; --card: #ffffff; --brd: rgba(0,0,0,0.15); }
+
+  #splash { position: fixed; inset: 0; background: radial-gradient(circle, #2b2010 0%, #070604 100%); z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; transition: opacity 0.5s ease; }
+  .scene-3d { width: 130px; height: 130px; perspective: 700px; margin-bottom: 18px; display: flex; align-items: center; justify-content: center; }
+  .card-3d { width: 112px; height: 112px; border-radius: 28px; background: linear-gradient(145deg, rgba(245,158,11,0.28), rgba(20,16,10,0.9)); border: 2px solid #f59e0b; box-shadow: 0 15px 35px rgba(245,158,11,0.45), inset 0 0 20px rgba(253,224,71,0.35); display: flex; align-items: center; justify-content: center; font-size: 56px; animation: float3d 2.2s infinite ease-in-out; }
+  @keyframes float3d {
+    0% { transform: rotateY(-18deg) rotateX(12deg) translateY(0px); }
+    50% { transform: rotateY(18deg) rotateX(-10deg) translateY(-10px); }
+    100% { transform: rotateY(-18deg) rotateX(12deg) translateY(0px); }
+  }
+  .sp-ar { font-size: 25px; color: #fde047; margin-bottom: 10px; }
+  .sp-title { font-size: 32px; font-weight: 900; letter-spacing: 3px; color: #fff; }
+  .sp-pro { background: #f59e0b; color: #000; padding: 2px 9px; border-radius: 7px; font-size: 15px; vertical-align: middle; }
+  .sp-bar-wrap { width: 180px; height: 5px; background: rgba(255,255,255,0.12); border-radius: 10px; overflow: hidden; margin-top: 20px; }
+  .sp-bar-fill { width: 0%; height: 100%; background: #f59e0b; border-radius: 10px; animation: loadBar 2s forwards ease-out; }
+  @keyframes loadBar { to { width: 100%; } }
+  #duaBanner { position: fixed; top: -130px; left: 12px; right: 12px; background: #1f1910; border: 1.5px solid #f59e0b; border-radius: 16px; padding: 11px 14px; z-index: 8800; display: flex; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 10px 28px rgba(0,0,0,0.75); transition: top 0.45s ease; }
+  #duaBanner.show { top: 10px; }
+  .dua-txt { font-size: 12px; color: #fef3c7; line-height: 1.35; flex: 1; }
+  .dua-close { background: rgba(245,158,11,0.25); border: 1px solid #f59e0b; color: #fbbf24; border-radius: 10px; padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer; }
+
+  #fxCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 8500; }
+
+  .hdr { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; z-index: 10; }
+  .brand { font-size: 19px; font-weight: 900; color: var(--acc); display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .hbtns { display: flex; gap: 7px; }
+  .ibtn { width: 38px; height: 38px; border-radius: 12px; background: var(--card); border: 1px solid var(--brd); color: inherit; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+  #lockOverlay { position: fixed; inset: 0; z-index: 400; display: none; flex-direction: column; justify-content: space-between; align-items: center; padding: 14px; }
+  body.locked #lockOverlay { display: flex; }
+  .unlock-bar { background: #dc2626; color: #fff; padding: 11px 20px; border-radius: 24px; font-size: 13px; font-weight: 800; box-shadow: 0 6px 20px rgba(220,38,38,0.6); border: 1px solid #fca5a5; cursor: pointer; z-index: 410; }
+
+  .card { margin: 2px 14px 8px; padding: 11px 14px; background: var(--card); border: 1px solid var(--brd); border-radius: 16px; cursor: pointer; }
+  .ctop { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--acc); font-weight: 800; margin-bottom: 4px; }
+  .zar { font-size: 22px; color: var(--acc); text-align: center; margin: 2px 0 5px; line-height: 1.4; }
+  .ztr { font-size: 13.5px; font-weight: 700; text-align: center; }
+  .zmn { font-size: 12px; opacity: 0.82; text-align: center; margin-top: 3px; }
+
+  .stats { margin: 0 14px; padding: 9px 14px; background: var(--card); border: 1px solid var(--brd); border-radius: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .st-lbl { font-size: 10.5px; opacity: 0.7; }
+  .st-val { font-size: 17px; font-weight: 800; margin-top: 1px; }
+  .goal-pill { background: var(--acc); color: #000; padding: 7px 14px; border-radius: 20px; font-size: 12.5px; font-weight: 800; cursor: pointer; }
+
+  .qbar { display: flex; margin: 7px 14px 0; gap: 8px; }
+  .qbtn { flex: 1; padding: 7px 8px; border-radius: 11px; border: 1px solid var(--brd); background: var(--card); color: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: center; }
+  .qbtn.on { background: var(--acc); color: #000; border-color: var(--acc); }
+  .d100 { margin: 6px 14px 0; padding: 6px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--brd); font-size: 11.5px; display: flex; justify-content: space-between; align-items: center; }
+
+  .main { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; perspective: 900px; }
+  .ring-btn { position: relative; width: 238px; height: 238px; border-radius: 50%; padding: 11px; background: conic-gradient(var(--acc) var(--prog, 0%), rgba(128,128,128,0.2) 0%); box-shadow: 0 20px 40px rgba(0,0,0,0.75), 0 7px 0 var(--brd); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.08s ease, box-shadow 0.08s ease; z-index: 405; }
+  .ring-btn:active, .ring-btn.hit { transform: translateY(7px) scale(0.93) rotateX(6deg); box-shadow: 0 4px 12px rgba(0,0,0,0.85), 0 0 32px var(--acc); }
+  .ring-core { width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.18), rgba(0,0,0,0.82) 85%); background-color: var(--card); border: 2px solid var(--brd); display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+  .big-num { font-size: 62px; font-weight: 900; line-height: 1; z-index: 2; }
+  .status-pill { margin-top: 8px; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 800; background: rgba(128,128,128,0.2); color: var(--acc); z-index: 2; }
+  .tap-hint { font-size: 10.5px; opacity: 0.7; margin-top: 5px; z-index: 2; }
+
+  .ftr { padding: 8px 14px 18px; display: flex; gap: 10px; }
+  .fbtn { flex: 1; padding: 13px; border-radius: 14px; border: 1px solid var(--brd); background: var(--card); color: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+  .fbtn.rst { background: rgba(220,38,38,0.22); border-color: rgba(239,68,68,0.5); color: #f87171; }
+
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.86); z-index: 700; display: none; align-items: center; justify-content: center; padding: 14px; }
+  .modal.open { display: flex; }
+  .mbox { background: var(--card); color: inherit; border: 1px solid var(--brd); border-radius: 20px; width: 100%; max-width: 400px; max-height: 85vh; overflow-y: auto; padding: 16px; }
+  .mhdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 16px; font-weight: 800; color: var(--acc); }
+  .close-x { background: rgba(128,128,128,0.22); border: none; color: inherit; width: 30px; height: 30px; border-radius: 50%; font-size: 15px; cursor: pointer; }
+  .sec-t { font-size: 11.5px; opacity: 0.75; margin: 10px 0 6px; font-weight: 700; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill { padding: 8px 11px; border-radius: 10px; border: 1px solid var(--brd); background: rgba(128,128,128,0.1); color: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .pill.act { background: var(--acc); color: #000; border-color: var(--acc); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .inp { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--brd); background: rgba(128,128,128,0.12); color: inherit; font-size: 13px; margin-bottom: 8px; outline: none; }
+  .save-btn { width: 100%; padding: 11px; border-radius: 10px; border: none; background: var(--acc); color: #000; font-weight: 800; font-size: 13.5px; cursor: pointer; }
+  .zitem { padding: 11px; border-radius: 12px; border: 1px solid var(--brd); margin-top: 8px; cursor: pointer; }
+  .zitem.act { border-color: var(--acc); background: rgba(128,128,128,0.15); }
+  .hrow { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-radius: 12px; border: 1px solid var(--brd); margin-bottom: 7px; gap: 8px; }
+  .del-one { background: rgba(239,68,68,0.2); border: 1px solid rgba(239,68,68,0.45); color: #f87171; border-radius: 8px; padding: 6px 9px; font-size: 13px; cursor: pointer; }
+  .dev-tag { text-align: center; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--brd); font-size: 11px; opacity: 0.45; letter-spacing: 1px; cursor: pointer; }
+</style>
+</head>
+<body class="t-gold" style="background-color:#120f0a;color:#f5f5f4;">
+
+<canvas id="fxCanvas"></canvas>
+
+<div id="duaBanner">
+  <div class="dua-txt" id="duaTxt">🤲 МашаАллах, вы сделали 1000 зикров! Пожалуйста, сделайте искреннее дуа за создателя этого приложения (vAzam).</div>
+  <button class="dua-close" onclick="hideDua()">🤲 Амин</button>
+</div>
+
+<div id="splash">
+  <div class="scene-3d">
+    <div class="card-3d">📿</div>
+  </div>
+  <div class="sp-ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+  <div class="sp-title">TASBIH <span class="sp-pro">PRO</span></div>
+  <div class="sp-bar-wrap"><div class="sp-bar-fill"></div></div>
+</div>
+
+<div id="lockOverlay" onclick="lockedAreaTap(event)">
+  <button class="unlock-bar" id="unlockBtn" onclick="unlockNow(event)">🔓 Нажмите чтобы разблокировать</button>
+  <div style="font-size:12px;background:rgba(0,0,0,0.7);color:#fff;padding:6px 14px;border-radius:14px;" id="lockModeHint">🔒 Режим: только круг</div>
+</div>
+
+<div class="hdr">
+  <div class="brand" onclick="openM('mZikr')">📿 Tasbih <span style="color:#fff;">Pro</span></div>
+  <div class="hbtns">
+    <button class="ibtn" onclick="openM('mHist')">📜</button>
+    <button class="ibtn" id="lockBtn" onclick="lockNow()">🔓</button>
+    <button class="ibtn" onclick="openM('mSet')">⚙️</button>
+  </div>
+</div>
+
+<div class="card" onclick="openM('mZikr')">
+  <div class="ctop">
+    <span id="zIdxLbl">ЗИКР 1 ИЗ 15</span>
+    <span id="langTag">RU</span>
+  </div>
+  <div class="zar" id="zAr">سُبْحَانَ اللَّهِ</div>
+  <div class="ztr" id="zTr">SubhanAllah</div>
+  <div class="zmn" id="zMn">Пречист Аллах от всех недостатков</div>
+</div>
+
+<div class="stats">
+  <div><div class="st-lbl" id="lblToday">Сегодня</div><div class="st-val" id="vToday">0</div></div>
+  <div><div class="st-lbl" id="lblTotal">Всего</div><div class="st-val" id="vTotal">0</div></div>
+  <div class="goal-pill" id="goalPill" onclick="openM('mGoal')">🎯 Цель: 33</div>
+</div>
+
+<div class="qbar">
+  <button class="qbtn" id="qScrBtn" onclick="toggleScr()">👆 Весь экран: ВЫКЛ</button>
+  <button class="qbtn" id="qDayBtn" onclick="toggleLight()">🌙 Ночь</button>
+</div>
+
+<div class="d100">
+  <span id="d100Txt">Цель дня (100): 0 / 100</span>
+  <span id="d100Badge" style="font-weight:800;color:var(--acc);">0%</span>
+</div>
+
+<div class="main" id="screenZone" onclick="screenTap(event)">
+  <div class="ring-btn" id="ringBtn" onclick="doTap(event)">
+    <div class="ring-core">
+      <div class="big-num" id="vCount">0</div>
+      <div class="status-pill" id="vRem">Осталось: 33</div>
+      <div class="tap-hint" id="lblHint">Нажмите на кнопку</div>
+    </div>
+  </div>
+</div>
+
+<div class="ftr">
+  <button class="fbtn" id="btnMinus" onclick="doMinus()">↩ Назад (-1)</button>
+  <button class="fbtn rst" id="btnReset" onclick="openM('mReset')">🔄 Сброс</button>
+</div>
+
+<!-- Приветственное окно выбора языка с флагами после заставки -->
+<div class="modal" id="mWelcomeLang">
+  <div class="mbox" style="text-align:center;">
+    <div style="font-size:38px;margin-bottom:6px;">🌍</div>
+    <h3 style="color:var(--acc);margin-bottom:4px;font-size:17px;">Выберите язык • Choose Language</h3>
+    <p style="font-size:12px;opacity:0.75;margin-bottom:14px;">اختر لغتك • Тілді таңдаңыз • Забонро интихоб кунед</p>
+    <div class="grid2" id="welcomeLangGrid" style="margin-bottom:14px;"></div>
+    <button class="save-btn" onclick="confirmWelcomeLang()">OK • Продолжить</button>
+  </div>
+</div>
+
+<!-- Окно выбора ЦЕЛИ -->
+<div class="modal" id="mGoal">
+  <div class="mbox">
+    <div class="mhdr"><span id="gHdr">🎯 Выберите цель</span><button class="close-x" onclick="closeM('mGoal')">✕</button></div>
+    <div class="row" style="margin-bottom:12px;">
+      <button class="pill" onclick="setGoal(33)">33</button>
+      <button class="pill" onclick="setGoal(66)">66</button>
+      <button class="pill" onclick="setGoal(99)">99</button>
+      <button class="pill" onclick="setGoal(500)">500</button>
+      <button class="pill" onclick="setGoal(0)">∞</button>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <input type="number" class="inp" id="inpGoal" placeholder="100" style="margin:0;">
+      <button class="pill act" onclick="applyCustomGoal()">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- Окно подтверждения СБРОСА -->
+<div class="modal" id="mReset">
+  <div class="mbox" style="text-align:center;">
+    <div style="font-size:36px;margin-bottom:8px;">🔄</div>
+    <h3 id="rTtl" style="margin-bottom:8px;">Завершить и сбросить?</h3>
+    <p id="rDsc" style="font-size:13px;opacity:0.8;margin-bottom:18px;">Результат сохранится в историю с датой и временем.</p>
+    <div class="row">
+      <button class="fbtn" id="rCan" onclick="closeM('mReset')">Отмена</button>
+      <button class="fbtn rst" id="rYes" onclick="confirmReset()">Сбросить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Поздравление за 100 зикров в день -->
+<div class="modal" id="mGift">
+  <div class="mbox" style="text-align:center;">
+    <div style="font-size:50px;margin-bottom:8px;">🎁✨</div>
+    <h3 id="giftTtl" style="color:var(--acc);margin-bottom:8px;">МашаАллах! 100 зикров за день!</h3>
+    <p id="giftDsc" style="font-size:13px;opacity:0.85;margin-bottom:18px;">Пусть Аллах примет ваши благие дела!</p>
+    <button class="save-btn" id="giftOk" onclick="closeM('mGift')">Амин</button>
+  </div>
+</div>
+
+<!-- Окно ИСТОРИИ -->
+<div class="modal" id="mHist">
+  <div class="mbox">
+    <div class="mhdr"><span id="hHdr">📜 История зикров</span><button class="close-x" onclick="closeM('mHist')">✕</button></div>
+    <button class="fbtn rst" id="openDelMenuBtn" style="width:100%;padding:10px;margin-bottom:12px;font-size:12.5px;" onclick="openM('mDelHist')">🗑 Очистить историю...</button>
+    <div id="histList"></div>
+  </div>
+</div>
+
+<div class="modal" id="mDelHist">
+  <div class="mbox">
+    <div class="mhdr"><span id="dhHdr">🗑 Удалить историю</span><button class="close-x" onclick="closeM('mDelHist')">✕</button></div>
+    <p id="dhSub" style="font-size:12px;opacity:0.75;margin-bottom:10px;">Выберите период:</p>
+    <div style="display:flex;flex-direction:column;gap:7px;">
+      <button class="pill" id="del1h" onclick="askDelPeriod(3600000, this.innerText)">За последний час</button>
+      <button class="pill" id="del24h" onclick="askDelPeriod(86400000, this.innerText)">За последние 24 часа</button>
+      <button class="pill" id="del7d" onclick="askDelPeriod(604800000, this.innerText)">За последние 7 дней</button>
+      <button class="pill" id="del30d" onclick="askDelPeriod(2592000000, this.innerText)">За последний месяц</button>
+      <button class="pill" id="del1y" onclick="askDelPeriod(31536000000, this.innerText)">За последний год</button>
+      <button class="pill" id="delAll" style="border-color:#ef4444;color:#ef4444;" onclick="askDelPeriod(-1, this.innerText)">Удалить ВСЮ историю</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mConfirmDel">
+  <div class="mbox" style="text-align:center;">
+    <div style="font-size:36px;margin-bottom:8px;">🗑</div>
+    <h3 id="cdTtl" style="margin-bottom:8px;">Подтвердите удаление</h3>
+    <p id="cdDsc" style="font-size:13px;opacity:0.8;margin-bottom:18px;"></p>
+    <div class="row">
+      <button class="fbtn" id="cdCan" onclick="closeM('mConfirmDel')">Отмена</button>
+      <button class="fbtn rst" id="cdYes" onclick="execDelete()">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mSet">
+  <div class="mbox">
+    <div class="mhdr"><span id="sHdr">⚙️ Настройки</span><button class="close-x" onclick="closeM('mSet')">✕</button></div>
+    <div class="sec-t" id="sThemeT">🎨 Цветовая тема</div>
+    <div class="row">
+      <button class="pill" id="thE" onclick="setTheme('t-emerald')">Изумруд</button>
+      <button class="pill" id="thS" onclick="setTheme('t-sapphire')">Сапфир</button>
+      <button class="pill" id="thG" onclick="setTheme('t-gold')">Золото</button>
+    </div>
+    <div class="sec-t" id="sSndT">🔊 Звук, вибро и напоминание</div>
+    <div class="row" style="margin-bottom:8px;">
+      <button class="pill act" id="btnSnd" onclick="toggleSnd()">Звук: ON</button>
+      <button class="pill act" id="btnVib" onclick="toggleVib()">Вибро: ON</button>
+      <button class="pill act" id="btnRem" onclick="toggleRem()">100: ON</button>
+    </div>
+    <div class="grid2" id="sndGrid"></div>
+    <div class="dev-tag" onclick="tapDevNick()">vAzam</div>
+  </div>
+</div>
+
+<div class="modal" id="mDevPin">
+  <div class="mbox" style="text-align:center;">
+    <div style="font-size:32px;margin-bottom:8px;">🛠️</div>
+    <h3 style="margin-bottom:10px;">Developer Access</h3>
+    <input type="password" inputmode="numeric" class="inp" id="devPinInp" placeholder="PIN" style="text-align:center;font-size:18px;letter-spacing:4px;">
+    <div class="row">
+      <button class="fbtn" onclick="closeM('mDevPin')">Cancel</button>
+      <button class="save-btn" style="flex:1;" onclick="checkDevPin()">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="mDevPanel">
+  <div class="mbox">
+    <div class="mhdr"><span>🛠️ Панель vAzam</span><button class="close-x" onclick="closeM('mDevPanel')">✕</button></div>
+    <div class="sec-t">Текущий круг:</div>
+    <input type="number" class="inp" id="devC">
+    <div class="sec-t">За сегодня:</div>
+    <input type="number" class="inp" id="devTd">
+    <div class="sec-t">Всего за всё время:</div>
+    <input type="number" class="inp" id="devTot">
+    <button class="save-btn" onclick="applyDevValues()" style="margin-bottom:10px;">Сохранить новые цифры</button>
+    <button class="fbtn rst" style="width:100%;" onclick="devWipeAll()">Полный сброс всех данных и памяти</button>
+  </div>
+</div>
+
+<div class="modal" id="mZikr">
+  <div class="mbox">
+    <div class="mhdr"><span id="zHdr">📿 Выбор зикра и языка</span><button class="close-x" onclick="closeM('mZikr')">✕</button></div>
+    <div class="row" id="langGrid" style="margin-bottom:12px;"></div>
+    <div style="background:rgba(128,128,128,0.08);padding:12px;border-radius:14px;border:1px solid var(--brd);margin-bottom:12px;">
+      <div class="sec-t" id="addHdr" style="margin-top:0;">+ Добавить свой зикр</div>
+      <input type="text" class="inp" id="inAr" placeholder="Арабский текст">
+      <input type="text" class="inp" id="inTr" placeholder="Название / Транскрипция">
+      <input type="text" class="inp" id="inMn" placeholder="Перевод / Смысл">
+      <button class="save-btn" id="btnSaveZ" onclick="saveCustomZikr()">Сохранить зикр</button>
+    </div>
+    <div id="zList"></div>
+  </div>
+</div>
+<script>
+var langs = [
+  { code: "ru", name: "🇷🇺 Русский" },
+  { code: "en", name: "🇬🇧 English" },
+  { code: "ar", name: "🇸🇦 العربية" },
+  { code: "kk", name: "🇰🇿 Қазақша" },
+  { code: "tg", name: "🇹🇯 Тоҷикӣ" },
+  { code: "uz", name: "🇺🇿 Oʻzbekcha" },
+  { code: "ky", name: "🇰🇬 Кыргызча" },
+  { code: "tr", name: "🇹🇷 Türkçe" },
+  { code: "zh", name: "🇨🇳 中文" },
+  { code: "hi", name: "🇮🇳 हिन्दी" },
+  { code: "ur", name: "🇵🇰 اردو" },
+  { code: "id", name: "🇮🇩 Indonesia" },
+  { code: "fr", name: "🇫🇷 Français" },
+  { code: "de", name: "🇩🇪 Deutsch" },
+  { code: "es", name: "🇪🇸 Español" }
+];
+
+var soundTranslations = {
+  ru: ["1. Деревянные чётки", "2. Оливковая бусина", "3. Каменный тасбих", "4. Янтарные бусины", "5. Капля воды", "6. Мягкий щелчок", "7. Глухой стук", "8. Лёгкий песок", "9. Тихий пергамент", "10. Сухой бамбук"],
+  en: ["1. Wooden Beads", "2. Olive Bead", "3. Stone Tasbih", "4. Amber Beads", "5. Water Drop", "6. Soft Click", "7. Deep Wood Tap", "8. Light Sand", "9. Soft Parchment", "10. Dry Bamboo"],
+  ar: ["١. سبحة خشبية", "٢. خرزة زيتون", "٣. تسبيح حجري", "٤. خرز كهرمان", "٥. قطرة ماء", "٦. نقرة ناعمة", "٧. طرق خشب عميق", "٨. رمل خفيف", "٩. رق هادئ", "١٠. خيزران جاف"],
+  kk: ["1. Ағаш тәспі", "2. Зәйтүн тасы", "3. Тас тәспі", "4. Кәріптас", "5. Су тамшысы", "6. Жұмсақ шерту", "7. Ағаш дыбысы", "8. Жеңіл құм", "9. Тыныш қағаз", "10. Құрғақ бамбук"],
+  tg: ["1. Тасбеҳи чӯбӣ", "2. Донаи зайтун", "3. Тасбеҳи сангӣ", "4. Донаи каҳрабо", "5. Қатраи об", "6. Садои нарм", "7. Зарбаи чӯб", "8. Реги сабук", "9. Коғази ором", "10. Бамбуки хушк"],
+  uz: ["1. Yogʻoch tasbeh", "2. Zaytun donasi", "3. Tosh tasbeh", "4. Kahrabo toshlar", "5. Suv tomchisi", "6. Yumshoq chertish", "7. Yogʻoch tovushi", "8. Yengil qum", "9. Sokin qogʻoz", "10. Quruq bambuk"],
+  ky: ["1. Жыгач теспе", "2. Зайтун ташы", "3. Таш теспе", "4. Янтарь ташы", "5. Суу тамчысы", "6. Жумшак үн", "7. Жыгач добушу", "8. Жеңил кум", "9. Тынч кагаз", "10. Кургак бамбук"],
+  tr: ["1. Ahşap Tespih", "2. Zeytin Çekirdeği", "3. Taş Tespih", "4. Kehribar Tespih", "5. Su Damlası", "6. Yumuşak Tık", "7. Derin Ahşap", "8. Hafif Kum", "9. Sessiz Parşömen", "10. Kuru Bambu"],
+  zh: ["1. 木质念珠", "2. 橄榄核珠", "3. 石质念珠", "4. 琥珀念珠", "5. 水滴声", "6. 轻柔点击", "7. 沉稳木声", "8. 细沙声", "9. 羊皮纸声", "10. 干竹声"],
+  hi: ["1. लकड़ी की माला", "2. जैतून के दाने", "3. पत्थर की तस्बीह", "4. अंबर के दाने", "5. पानी की बूंद", "6. हल्की क्लिक", "7. गहरी लकड़ी", "8. हल्की रेत", "9. शांत कागज़", "10. सूखा बांस"],
+  ur: ["١. لکڑی کی تسبیح", "٢. زیتون کا دانہ", "٣. پتھر کی تسبیح", "٤. عنبر کے دانے", "٥. پانی کا قطرہ", "٦. ہلکی کلک", "٧. گہری لکڑی", "٨. ہلکی ریت", "٩. خاموش کاغذ", "١٠. خشک بانس"],
+  id: ["1. Tasbih Kayu", "2. Biji Zaitun", "3. Tasbih Batu", "4. Tasbih Amber", "5. Tetesan Air", "6. Klik Lembut", "7. Ketukan Kayu", "8. Pasir Halus", "9. Kertas Lembut", "10. Bambu Kering"],
+  fr: ["1. Perles en bois", "2. Noyau d'olive", "3. Tasbih en pierre", "4. Perles d'ambre", "5. Goutte d'eau", "6. Clic doux", "7. Bois profond", "8. Sable léger", "9. Parchemin doux", "10. Bambou sec"],
+  de: ["1. Holzperlen", "2. Olivenkern", "3. Steinkette", "4. Bernsteinperlen", "5. Wassertropfen", "6. Sanfter Klick", "7. Tiefer Holzton", "8. Leichter Sand", "9. Leises Pergament", "10. Trockener Bambus"],
+  es: ["1. Cuentas de madera", "2. Hueso de oliva", "3. Tasbih de piedra", "4. Cuentas de ámbar", "5. Gota de agua", "6. Clic suave", "7. Madera profunda", "8. Arena ligera", "9. Pergamino suave", "10. Bambú seco"]
+};
+
+var uiDict = {
+  ru: { zikr: "ЗИКР", of: "ИЗ", today: "Сегодня", total: "Всего", goal: "Цель", scr: "Весь экран", day: "День", night: "Ночь", d100: "Цель дня (100)", rem: "Осталось", inf: "Бесконечно", tap: "Нажмите на кнопку", undo: "Назад (-1)", rst: "Сброс", unlk: "🔓 Нажмите чтобы разблокировать", lckC: "🔒 Режим: только круг", lckS: "🔒 Режим: весь экран", gHdr: "🎯 Выберите цель", rTtl: "Завершить и сбросить?", rDsc: "Результат сохранится в историю с датой и временем.", can: "Отмена", yes: "Сбросить", giftT: "МашаАллах! 100 зикров за день!", giftD: "Пусть Аллах примет ваши благие дела!", giftO: "Амин", hHdr: "📜 История зикров", clrH: "🗑 Очистить историю...", dhHdr: "🗑 Удалить историю", dhSub: "Выберите период:", d1h: "За последний час", d24h: "За последние 24 часа", d7d: "За последние 7 дней", d30d: "За последний месяц", d1y: "За последний год", dAll: "Удалить ВСЮ историю", cdTtl: "Подтвердите удаление", del: "Удалить", sHdr: "⚙️ Настройки", sTh: "🎨 Цветовая тема", thE: "Изумруд", thS: "Сапфир", thG: "Золото", sSn: "🔊 Звук, вибро и напоминание", snd: "Звук", vib: "Вибро", rem100: "100", zHdr: "📿 Выбор зикра и языка", addH: "+ Добавить свой зикр", pAr: "Арабский текст", pTr: "Название / Транскрипция", pMn: "Перевод / Смысл", saveZ: "Сохранить зикр", dua: "🤲 МашаАллах, 1000 зикров! Пожалуйста, сделайте искреннее дуа за создателя этого приложения (vAzam)." },
+  en: { zikr: "ZIKR", of: "OF", today: "Today", total: "Total", goal: "Goal", scr: "Full screen", day: "Day", night: "Night", d100: "Daily goal (100)", rem: "Remaining", inf: "Infinite", tap: "Press button", undo: "Undo (-1)", rst: "Reset", unlk: "🔓 Tap to unlock screen", lckC: "🔒 Mode: Circle only", lckS: "🔒 Mode: Full screen", gHdr: "🎯 Choose Goal", rTtl: "Save & reset?", rDsc: "Count will be saved to history with date & time.", can: "Cancel", yes: "Reset", giftT: "MashaAllah! 100 zikrs today!", giftD: "May Allah accept your good deeds!", giftO: "Ameen", hHdr: "📜 Zikr History", clrH: "🗑 Clear history...", dhHdr: "🗑 Delete History", dhSub: "Select period:", d1h: "Last 1 hour", d24h: "Last 24 hours", d7d: "Last 7 days", d30d: "Last 30 days", d1y: "Last 1 year", dAll: "Delete ALL history", cdTtl: "Confirm deletion", del: "Delete", sHdr: "⚙️ Settings", sTh: "🎨 Theme", thE: "Emerald", thS: "Sapphire", thG: "Gold", sSn: "🔊 Sound & Reminder", snd: "Sound", vib: "Vibrate", rem100: "100", zHdr: "📿 Zikr & Language", addH: "+ Add custom zikr", pAr: "Arabic text", pTr: "Name / Transliteration", pMn: "Translation / Meaning", saveZ: "Save Zikr", dua: "🤲 MashaAllah, 1000 zikrs! Please make a sincere dua for the creator of this app (vAzam)." },
+  ar: { zikr: "الذكر", of: "من", today: "اليوم", total: "المجموع", goal: "الهدف", scr: "كامل الشاشة", day: "صباح", night: "ليل", d100: "هدف اليوم (100)", rem: "المتبقي", inf: "لا نهائي", tap: "اضغط على الزر", undo: "تراجع (-1)", rst: "تصفير", unlk: "🔓 اضغط لفتح القفل", lckC: "🔒 مقفل: الدائرة فقط", lckS: "🔒 مقفل: كامل الشاشة", gHdr: "🎯 اختر الهدف", rTtl: "حفظ وتصفير؟", rDsc: "سيتم حفظ العدد في السجل مع التاريخ والوقت.", can: "إلغاء", yes: "تصفير", giftT: "ما شاء الله! 100 ذكر اليوم!", giftD: "تقبل الله طاعتك وضاعف أجرك!", giftO: "آمين", hHdr: "📜 سجل الأذكار", clrH: "🗑 حذف السجل...", dhHdr: "🗑 حذف السجل", dhSub: "اختر الفترة:", d1h: "آخر ساعة", d24h: "آخر 24 ساعة", d7d: "آخر 7 أيام", d30d: "آخر شهر", d1y: "آخر سنة", dAll: "حذف كل السجل", cdTtl: "تأكيد الحذف", del: "حذف", sHdr: "⚙️ الإعدادات", sTh: "🎨 المظهر", thE: "زمرد", thS: "ياقوت", thG: "ذهبي", sSn: "🔊 الصوت والتذكير", snd: "الصوت", vib: "الاهتزاز", rem100: "100", zHdr: "📿 اختيار الذكر واللغة", addH: "+ إضافة ذكر خاص", pAr: "النص العربي", pTr: "الاسم / النطق", pMn: "المعنى / الشرح", saveZ: "حفظ الذكر", dua: "🤲 ما شاء الله، 1000 ذكر! لا تنسَ مطور هذا التطبيق (vAzam) من صالح دعائك." },
+  kk: { zikr: "ЗІКІР", of: "ІШІНЕН", today: "Бүгін", total: "Барлығы", goal: "Мақсат", scr: "Бүкіл экран", day: "Күн", night: "Түн", d100: "Күн мақсаты (100)", rem: "Қалды", inf: "Шексіз", tap: "Түймені басыңыз", undo: "Артқа (-1)", rst: "Нөлдеу", unlk: "🔓 Құлыпты ашу үшін басыңыз", lckC: "🔒 Тек шеңбер жұмыс істейді", lckS: "🔒 Бүкіл экран жұмыс істейді", gHdr: "🎯 Мақсатты таңдаңыз", rTtl: "Сақтап нөлдеу керек пе?", rDsc: "Нәтиже күні мен уақытымен тарихқа сақталады.", can: "Бас тарту", yes: "Нөлдеу", giftT: "МашаАллах! Бүгін 100 зікір!", giftD: "Алла тағала құлшылығыңызды қабыл етсін!", giftO: "Әмин", hHdr: "📜 Зікірлер тарихы", clrH: "🗑 Тарихты өшіру...", dhHdr: "🗑 Тарихты өшіру", dhSub: "Кезеңді таңдаңыз:", d1h: "Соңғы 1 сағат", d24h: "Соңғы 24 сағат", d7d: "Соңғы 7 күн", d30d: "Соңғы 1 ай", d1y: "Соңғы 1 жыл", dAll: "БАРЛЫҚ тарихты өшіру", cdTtl: "Өшіруді растаңыз", del: "Өшіру", sHdr: "⚙️ Баптаулар", sTh: "🎨 Түс тақырыбы", thE: "Зүбәржат", thS: "Жақұт", thG: "Алтын", sSn: "🔊 Дыбыс және еске салу", snd: "Дыбыс", vib: "Діріл", rem100: "100", zHdr: "📿 Зікір мен тілді таңдау", addH: "+ Өз зікіріңізді қосу", pAr: "Арабша мәтін", pTr: "Атауы / Оқылуы", pMn: "Аудармасы / Мағынасы", saveZ: "Зікірді сақтау", dua: "🤲 МашаАллах, 1000 зікір! Осы қосымшаны жасаушыға (vAzam) дұға жасауды ұмытпаңыз." },
+  tg: { zikr: "ЗИКР", of: "АЗ", today: "Имрӯз", total: "Ҳамагӣ", goal: "Мақсад", scr: "Тамоми экран", day: "Рӯз", night: "Шаб", d100: "Мақсади рӯз (100)", rem: "Боқӣ монд", inf: "Беохир", tap: "Тугмаро пахш кунед", undo: "Қафо (-1)", rst: "Сифр кардан", unlk: "🔓 Барои кушодан пахш кунед", lckC: "🔒 Танҳо доира кор мекунад", lckS: "🔒 Тамоми экран кор мекунад", gHdr: "🎯 Мақсадро интихоб кунед", rTtl: "Сабт ва сифр кардан?", rDsc: "Натиҷа бо сана ва вақт дар таърих сабт мешавад.", can: "Бекор кардан", yes: "Сифр кардан", giftT: "МашаАллоҳ! Имрӯз 100 зикр!", giftD: "Аллоҳ ибодатҳои шуморо қабул кунад!", giftO: "Омин", hHdr: "📜 Таърихи зикрҳо", clrH: "🗑 Тоза кардани таърих...", dhHdr: "🗑 Нест кардани таърих", dhSub: "Давраро интихоб кунед:", d1h: "1 соати охир", d24h: "24 соати охир", d7d: "7 рӯзи охир", d30d: "1 моҳи охир", d1y: "1 соли охир", dAll: "ҲАМАИ таърихро нест кардан", cdTtl: "Нест карданро тасдиқ кунед", del: "Нест кардан", sHdr: "⚙️ Танзимот", sTh: "🎨 Ранги барнома", thE: "Зумрад", thS: "Ёқут", thG: "Тиллоӣ", sSn: "🔊 Садо ва ёдоварӣ", snd: "Садо", vib: "Ларзиш", rem100: "100", zHdr: "📿 Интихоби зикр ва забон", addH: "+ Илова кардани зикри худ", pAr: "Матни арабӣ", pTr: "Ном / Талаффуз", pMn: "Тарҷума / Маъно", saveZ: "Сабти зикр", dua: "🤲 МашаАллоҳ, 1000 зикр! Лутфан дар ҳаққи созандаи ин барнома (vAzam) дуои хайр кунед." },
+  uz: { zikr: "ZIKR", of: "DAN", today: "Bugun", total: "Jami", goal: "Maqsad", scr: "Butun ekran", day: "Kun", night: "Tun", d100: "Kunlik maqsad (100)", rem: "Qoldi", inf: "Cheksiz", tap: "Tugmani bosing", undo: "Orqaga (-1)", rst: "Nollash", unlk: "🔓 Qulfni ochish uchun bosing", lckC: "🔒 Faqat doira ishlaydi", lckS: "🔒 Butun ekran ishlaydi", gHdr: "🎯 Maqsadni tanlang", rTtl: "Saqlab nollash?", rDsc: "Natija sana va vaqt bilan tarixga saqlanadi.", can: "Bekor qilish", yes: "Nollash", giftT: "MashaAlloh! Bugun 100 ta zikr!", giftD: "Alloh ibodatlaringizni qabul qilsin!", giftO: "Omin", hHdr: "📜 Zikrlar tarixi", clrH: "🗑 Tarixni tozalash...", dhHdr: "🗑 Tarixni oʻchirish", dhSub: "Davrni tanlang:", d1h: "Oxirgi 1 soat", d24h: "Oxirgi 24 soat", d7d: "Oxirgi 7 kun", d30d: "Oxirgi 1 oy", d1y: "Oxirgi 1 yil", dAll: "BARCHA tarixni oʻchirish", cdTtl: "Oʻchirishni tasdiqlang", del: "Oʻchirish", sHdr: "⚙️ Sozlamalar", sTh: "🎨 Rang mavzusi", thE: "Zumrad", thS: "Yoqut", thG: "Oltin", sSn: "🔊 Ovoz va eslatma", snd: "Ovoz", vib: "Vibratsiya", rem100: "100", zHdr: "📿 Zikr va tilni tanlash", addH: "+ Oʻz zikringizni qoʻshish", pAr: "Arabcha matn", pTr: "Nomi / Oʻqilishi", pMn: "Tarjimasi / Maʼnosi", saveZ: "Zikrni saqlash", dua: "🤲 MashaAlloh, 1000 ta zikr! Iltimos, ushbu ilova yaratuvchisi (vAzam) haqqiga duo qiling." },
+  ky: { zikr: "ЗИКИР", of: "ИЧИНЕН", today: "Бүгүн", total: "Баары", goal: "Максат", scr: "Бүт экран", day: "Күн", night: "Түн", d100: "Күн максаты (100)", rem: "Калды", inf: "Чексиз", tap: "Баскычты басыңыз", undo: "Артка (-1)", rst: "Нөлдөө", unlk: "🔓 Кулпуну ачуу үчүн басыңыз", lckC: "🔒 Тегерек гана иштейт", lckS: "🔒 Бүт экран иштейт", gHdr: "🎯 Максатты тандаңыз", rTtl: "Сактап нөлдөө керекпи?", rDsc: "Натыйжа күнү жана убактысы менен тарыхка сакталат.", can: "Жокко чыгаруу", yes: "Нөлдөө", giftT: "МашаАллах! Бүгүн 100 зикир!", giftD: "Аллах ибадаттарыңызды кабыл кылсын!", giftO: "Оомийин", hHdr: "📜 Зикирлер тарыхы", clrH: "🗑 Тарыхты өчүрүү...", dhHdr: "🗑 Тарыхты өчүрүү", dhSub: "Мезгилди тандаңыз:", d1h: "Акыркы 1 саат", d24h: "Акыркы 24 саат", d7d: "Акыркы 7 күн", d30d: "Акыркы 1 ай", d1y: "Акыркы 1 жыл", dAll: "БАРДЫК тарыхты өчүрүү", cdTtl: "Өчүрүүнү ырастаңыз", del: "Өчүрүү", sHdr: "⚙️ Орнотуулар", sTh: "🎨 Түс темасы", thE: "Зумурут", thS: "Сапфир", thG: "Алтын", sSn: "🔊 Үн жана эскертүү", snd: "Үн", vib: "Дирилдөө", rem100: "100", zHdr: "📿 Зикир жана тил тандоо", addH: "+ Өз зикириңизди кошуу", pAr: "Арабча текст", pTr: "Аталышы / Окулушу", pMn: "Котормосу / Мааниси", saveZ: "Зикирди сактоо", dua: "🤲 МашаАллах, 1000 зикир! Бул тиркемени жасаган инсанга (vAzam) дуба кылып коюңуз." },
+  tr: { zikr: "ZİKİR", of: "/", today: "Bugün", total: "Toplam", goal: "Hedef", scr: "Tüm ekran", day: "Gündüz", night: "Gece", d100: "Günlük hedef (100)", rem: "Kalan", inf: "Sonsuz", tap: "Düğmeye basın", undo: "Geri (-1)", rst: "Sıfırla", unlk: "🔓 Kilidi açmak için dokunun", lckC: "🔒 Kilitli: Sadece daire", lckS: "🔒 Kilitli: Tüm ekran", gHdr: "🎯 Hedef Seçin", rTtl: "Kaydet ve sıfırla?", rDsc: "Sonuç tarih ve saatle geçmişe kaydedilecek.", can: "İptal", yes: "Sıfırla", giftT: "Maşallah! Bugün 100 zikir!", giftD: "Allah ibadetlerinizi kabul etsin!", giftO: "Amin", hHdr: "📜 Zikir Geçmişi", clrH: "🗑 Geçmişi sil...", dhHdr: "🗑 Geçmişi Sil", dhSub: "Dönem seçin:", d1h: "Son 1 saat", d24h: "Son 24 saat", d7d: "Son 7 gün", d30d: "Son 30 gün", d1y: "Son 1 yıl", dAll: "TÜM geçmişi sil", cdTtl: "Silmeyi onaylayın", del: "Sil", sHdr: "⚙️ Ayarlar", sTh: "🎨 Renk Teması", thE: "Zümrüt", thS: "Safir", thG: "Altın", sSn: "🔊 Ses ve Hatırlatıcı", snd: "Ses", vib: "Titreşim", rem100: "100", zHdr: "📿 Zikir ve Dil Seçimi", addH: "+ Kendi zikrini ekle", pAr: "Arapça metin", pTr: "İsim / Okunuş", pMn: "Çeviri / Anlam", saveZ: "Zikri Kaydet", dua: "🤲 Maşallah, 1000 zikir! Lütfen bu uygulamanın yapımcısı (vAzam) için hayır duası edin." },
+  zh: { zikr: "赞念", of: "/", today: "今日", total: "总计", goal: "目标", scr: "全屏点击", day: "白天", night: "夜间", d100: "每日目标 (100)", rem: "剩余", inf: "无限", tap: "点击按钮", undo: "撤销 (-1)", rst: "重置", unlk: "🔓 点击解锁屏幕", lckC: "🔒 已锁定：仅圆圈", lckS: "🔒 已锁定：全屏", gHdr: "🎯 选择目标", rTtl: "保存并重置？", rDsc: "计数将连同日期和时间保存到历史记录中。", can: "取消", yes: "重置", giftT: "马沙安拉！今日已完成100次！", giftD: "愿真主接受您的善功！", giftO: "阿敏", hHdr: "📜 赞念历史", clrH: "🗑 按时间清除历史...", dhHdr: "🗑 删除历史", dhSub: "选择时间段：", d1h: "最近1小时", d24h: "最近24小时", d7d: "最近7天", d30d: "最近30天", d1y: "最近1年", dAll: "删除全部历史", cdTtl: "确认删除", del: "删除", sHdr: "⚙️ 设置", sTh: "🎨 主题颜色", thE: "祖母绿", thS: "蓝宝石", thG: "尊贵金", sSn: "🔊 声音与提醒", snd: "声音", vib: "震动", rem100: "100提醒", zHdr: "📿 选择赞念与语言", addH: "+ 添加自定义赞念", pAr: "阿拉伯语文本", pTr: "名称 / 音译", pMn: "翻译 / 含义", saveZ: "保存赞念", dua: "🤲 马沙安拉，您已完成1000次赞念！请为本应用的开发者 (vAzam) 做真诚的祈祷。" },
+  hi: { zikr: "ज़िक्र", of: "/", today: "आज", total: "कुल", goal: "लक्ष्य", scr: "पूरी स्क्रीन", day: "दिन", night: "रात", d100: "दैनिक लक्ष्य (100)", rem: "बाकी", inf: "अनंत", tap: "बटन दबाएं", undo: "पीछे (-1)", rst: "रीसेट", unlk: "🔓 अनलॉक करने के लिए दबाएं", lckC: "🔒 लॉक: केवल गोला", lckS: "🔒 लॉक: पूरी स्क्रीन", gHdr: "🎯 लक्ष्य चुनें", rTtl: "सहेजें और रीसेट करें?", rDsc: "परिणाम तारीख और समय के साथ इतिहास में सहेजा जाएगा।", can: "रद्द करें", yes: "रीसेट", giftT: "माशाअल्लाह! आज 100 ज़िक्र पूरे!", giftD: "अल्लाह आपकी इबादत कुबूल करे!", giftO: "आमीन", hHdr: "📜 ज़िक्र इतिहास", clrH: "🗑 समय के अनुसार इतिहास हटाएं...", dhHdr: "🗑 इतिहास हटाएं", dhSub: "अवधि चुनें:", d1h: "पिछला 1 घंटा", d24h: "पिछले 24 घंटे", d7d: "पिछले 7 दिन", d30d: "पिछला 1 महीना", d1y: "पिछला 1 साल", dAll: "सारा इतिहास हटाएं", cdTtl: "हटाने की पुष्टि करें", del: "हटाएं", sHdr: "⚙️ सेटिंग्स", sTh: "🎨 रंग थीम", thE: "पन्ना", thS: "नीलम", thG: "सोना", sSn: "🔊 ध्वनि और रिमाइंडर", snd: "ध्वनि", vib: "कंपन", rem100: "100", zHdr: "📿 ज़िक्र और भाषा चुनें", addH: "+ अपना ज़िक्र जोड़ें", pAr: "अरबी पाठ", pTr: "नाम / उच्चारण", pMn: "अनुवाद / अर्थ", saveZ: "ज़िक्र सहेजें", dua: "🤲 माशाअल्लाह, 1000 ज़िक्र! कृपया इस ऐप के निर्माता (vAzam) के लिए सच्ची दुआ करें।" },
+
+  ur: { zikr: "ذکر", of: "از", today: "آج", total: "کل", goal: "ہدف", scr: "پوری اسکرین", day: "دن", night: "رات", d100: "روزانہ ہدف (100)", rem: "باقی", inf: "لامحدود", tap: "بٹن دبائیں", undo: "واپس (-1)", rst: "ری سیٹ", unlk: "🔓 ان لاک کرنے کے لیے دبائیں", lckC: "🔒 مقفل: صرف دائرہ", lckS: "🔒 مقفل: پوری اسکرین", gHdr: "🎯 ہدف منتخب کریں", rTtl: "محفوظ اور ری سیٹ کریں؟", rDsc: "نتیجہ تاریخ اور وقت کے ساتھ تاریخ میں محفوظ ہو جائے گا۔", can: "منسوخ", yes: "ری سیٹ", giftT: "ماشاءاللہ! آج 100 اذکار مکمل!", giftD: "اللہ آپ کی عبادت قبول فرمائے!", giftO: "آمین", hHdr: "📜 اذکار کی تاریخ", clrH: "🗑 وقت کے مطابق تاریخ حذف کریں...", dhHdr: "🗑 تاریخ حذف کریں", dhSub: "مدت منتخب کریں:", d1h: "پچھلا 1 گھنٹہ", d24h: "پچھلے 24 گھنٹے", d7d: "پچھلے 7 دن", d30d: "پچھلا 1 مہینہ", d1y: "پچھلا 1 سال", dAll: "تمام تاریخ حذف کریں", cdTtl: "حذف کرنے کی تصدیق", del: "حذف کریں", sHdr: "⚙️ ترتیبات", sTh: "🎨 رنگ تھیم", thE: "زمرد", thS: "نیلم", thG: "سنہری", sSn: "🔊 آواز اور یاد دہانی", snd: "آواز", vib: "وائبریشن", rem100: "100", zHdr: "📿 ذکر اور زبان کا انتخاب", addH: "+ اپنا ذکر شامل کریں", pAr: "عربی متن", pTr: "نام / تلفظ", pMn: "ترجمہ / مطلب", saveZ: "ذکر محفوظ کریں", dua: "🤲 ماشاءاللہ، 1000 اذکار! براہ کرم اس ایپ کے بنانے والے (vAzam) کے لیے دل سے دعا کریں۔" },
+  id: { zikr: "ZIKIR", of: "DARI", today: "Hari ini", total: "Total", goal: "Target", scr: "Layar penuh", day: "Siang", night: "Malam", d100: "Target harian (100)", rem: "Tersisa", inf: "Tak terbatas", tap: "Tekan tombol", undo: "Batal (-1)", rst: "Reset", unlk: "🔓 Ketuk untuk buka kunci", lckC: "🔒 Terkunci: Lingkaran saja", lckS: "🔒 Terkunci: Layar penuh", gHdr: "🎯 Pilih Target", rTtl: "Simpan & reset?", rDsc: "Hasil akan disimpan ke riwayat dengan tanggal & waktu.", can: "Batal", yes: "Reset", giftT: "MasyaAllah! 100 zikir hari ini!", giftD: "Semoga Allah menerima amal baik Anda!", giftO: "Amin", hHdr: "📜 Riwayat Zikir", clrH: "🗑 Hapus riwayat...", dhHdr: "🗑 Hapus Riwayat", dhSub: "Pilih periode:", d1h: "1 jam terakhir", d24h: "24 jam terakhir", d7d: "7 hari terakhir", d30d: "30 hari terakhir", d1y: "1 tahun terakhir", dAll: "Hapus SEMUA riwayat", cdTtl: "Konfirmasi penghapusan", del: "Hapus", sHdr: "⚙️ Pengaturan", sTh: "🎨 Tema Warna", thE: "Zamrud", thS: "Safir", thG: "Emas", sSn: "🔊 Suara & Pengingat", snd: "Suara", vib: "Getar", rem100: "100", zHdr: "📿 Pilih Zikir & Bahasa", addH: "+ Tambah zikir sendiri", pAr: "Teks Arab", pTr: "Nama / Transliterasi", pMn: "Terjemahan / Arti", saveZ: "Simpan Zikir", dua: "🤲 MasyaAllah, 1000 zikir! Mohon panjatkan doa tulus untuk pembuat aplikasi ini (vAzam)." },
+  fr: { zikr: "DHIKR", of: "SUR", today: "Aujourd'hui", total: "Total", goal: "Objectif", scr: "Plein écran", day: "Jour", night: "Nuit", d100: "Objectif du jour (100)", rem: "Restant", inf: "Infini", tap: "Appuyez sur le bouton", undo: "Retour (-1)", rst: "Réinitialiser", unlk: "🔓 Appuyez pour déverrouiller", lckC: "🔒 Verrouillé : Cercle", lckS: "🔒 Verrouillé : Écran", gHdr: "🎯 Choisir l'objectif", rTtl: "Sauvegarder et réinitialiser ?", rDsc: "Le résultat sera enregistré avec la date et l'heure.", can: "Annuler", yes: "Réinitialiser", giftT: "MachAllah ! 100 dhikrs aujourd'hui !", giftD: "Qu'Allah accepte vos bonnes actions !", giftO: "Amine", hHdr: "📜 Historique", clrH: "🗑 Effacer l'historique...", dhHdr: "🗑 Supprimer l'historique", dhSub: "Choisissez la période :", d1h: "Dernière heure", d24h: "Dernières 24h", d7d: "7 derniers jours", d30d: "30 derniers jours", d1y: "Dernière année", dAll: "Tout supprimer", cdTtl: "Confirmer", del: "Supprimer", sHdr: "⚙️ Paramètres", sTh: "🎨 Thème", thE: "Émeraude", thS: "Saphir", thG: "Or", sSn: "🔊 Son et Rappel", snd: "Son", vib: "Vibreur", rem100: "100", zHdr: "📿 Dhikr et Langue", addH: "+ Ajouter un dhikr", pAr: "Texte arabe", pTr: "Nom / Phonétique", pMn: "Traduction / Sens", saveZ: "Enregistrer", dua: "🤲 MachAllah, 1000 dhikrs ! Faites une invocation sincère pour le créateur de cette application (vAzam)." },
+  de: { zikr: "DHIKR", of: "VON", today: "Heute", total: "Gesamt", goal: "Ziel", scr: "Vollbild", day: "Tag", night: "Nacht", d100: "Tagesziel (100)", rem: "Verbleibend", inf: "Unendlich", tap: "Taste drücken", undo: "Zurück (-1)", rst: "Zurücksetzen", unlk: "🔓 Tippen zum Entsperren", lckC: "🔒 Gesperrt: Nur Kreis", lckS: "🔒 Gesperrt: Vollbild", gHdr: "🎯 Ziel wählen", rTtl: "Speichern & zurücksetzen?", rDsc: "Ergebnis wird mit Datum und Uhrzeit gespeichert.", can: "Abbrechen", yes: "Zurücksetzen", giftT: "MaschaAllah! 100 Dhikr heute!", giftD: "Möge Allah deine guten Taten annehmen!", giftO: "Amin", hHdr: "📜 Verlauf", clrH: "🗑 Verlauf löschen...", dhHdr: "🗑 Verlauf löschen", dhSub: "Zeitraum wählen:", d1h: "Letzte Stunde", d24h: "Letzte 24 Std.", d7d: "Letzte 7 Tage", d30d: "Letzte 30 Tage", d1y: "Letztes Jahr", dAll: "ALLES löschen", cdTtl: "Löschen bestätigen", del: "Löschen", sHdr: "⚙️ Einstellungen", sTh: "🎨 Farbthema", thE: "Smaragd", thS: "Saphir", thG: "Gold", sSn: "🔊 Ton & Erinnerung", snd: "Ton", vib: "Vibration", rem100: "100", zHdr: "📿 Dhikr & Sprache", addH: "+ Eigenen Dhikr hinzufügen", pAr: "Arabischer Text", pTr: "Name / Umschrift", pMn: "Übersetzung / Bedeutung", saveZ: "Speichern", dua: "🤲 MaschaAllah, 1000 Dhikr! Bitte mache ein aufrichtiges Bittgebet für den Entwickler dieser App (vAzam)." },
+  es: { zikr: "DHIKR", of: "DE", today: "Hoy", total: "Total", goal: "Meta", scr: "Pantalla completa", day: "Día", night: "Noche", d100: "Meta diaria (100)", rem: "Restante", inf: "Infinito", tap: "Pulsa el botón", undo: "Atrás (-1)", rst: "Reiniciar", unlk: "🔓 Toca para desbloquear", lckC: "🔒 Bloqueado: Solo círculo", lckS: "🔒 Bloqueado: Pantalla", gHdr: "🎯 Elegir Meta", rTtl: "¿Guardar y reiniciar?", rDsc: "Se guardará en el historial con fecha y hora.", can: "Cancelar", yes: "Reiniciar", giftT: "¡MashaAllah! ¡100 dhikrs hoy!", giftD: "¡Que Allah acepte tus buenas obras!", giftO: "Amén", hHdr: "📜 Historial", clrH: "🗑 Borrar historial...", dhHdr: "🗑 Borrar Historial", dhSub: "Elige el período:", d1h: "Última hora", d24h: "Últimas 24 horas", d7d: "Últimos 7 días", d30d: "Últimos 30 días", d1y: "Último año", dAll: "Borrar TODO", cdTtl: "Confirmar borrado", del: "Borrar", sHdr: "⚙️ Ajustes", sTh: "🎨 Tema", thE: "Esmeralda", thS: "Zafiro", thG: "Oro", sSn: "🔊 Sonido y Recordatorio", snd: "Sonido", vib: "Vibración", rem100: "100", zHdr: "📿 Dhikr e Idioma", addH: "+ Añadir dhikr propio", pAr: "Texto árabe", pTr: "Nombre / Transliteración", pMn: "Traducción / Significado", saveZ: "Guardar", dua: "🤲 ¡MashaAllah, 1000 dhikrs! Por favor, haz una súplica sincera por el creador de esta aplicación (vAzam)." }
+};
+var baseZikrs = [
+  { a: "سُبْحَانَ اللَّهِ", tr: "SubhanAllah", ru: "Пречист Аллах от всех недостатков", en: "Glory be to Allah", ar: "تنزيه الله تعالى عن كل نقص", kk: "Алла барлық кемшіліктерден пәк", tg: "Пок аст Аллоҳ аз ҳама айбу нуқсон", uz: "Alloh barcha nuqsonlardan pokdir", ky: "Аллах бардык кемчиликтерден аруу", trm: "Allah her türlü eksiklikten münezzehtir", zh: "赞美真主超绝万物", hi: "अल्लाह हर कमी से पाक है", ur: "اللہ ہر عیب سے پاک ہے", id: "Maha Suci Allah dari segala kekurangan", fr: "Gloire à Allah, exempt de toute imperfection", de: "Gepriesen sei Allah, frei von jedem Makel", es: "Gloria a Allah, libre de toda imperfección" },
+  { a: "الْحَمْدُ لِلَّهِ", tr: "Alhamdulillah", ru: "Вся хвала принадлежит одному Аллаху", en: "All praise is due to Allah", ar: "الثناء الكامل والشكر لله وحده", kk: "Барлық мақтау бір Аллаға тән", tg: "Ҳамаи ситоиш хоси Аллоҳ аст", uz: "Barcha hamd-u sanolar Allohga xosdir", ky: "Бардык мактоолор жалгыз Аллахка таандык", trm: "Hamd yalnızca Allah'a mahsustur", zh: "一切赞颂全归真主", hi: "तमाम तारीफ़ें सिर्फ़ अल्लाह के लिए हैं", ur: "تمام تعریفیں صرف اللہ کے لیے ہیں", id: "Segala puji hanya bagi Allah", fr: "Toutes les louanges appartiennent à Allah", de: "Alles Lob gebührt Allah allein", es: "Todas las alabanzas pertenecen a Allah" },
+  { a: "اللَّهُ أَكْبَرُ", tr: "Allahu Akbar", ru: "Аллах Велик превыше всего", en: "Allah is the Greatest", ar: "الله أكبر وأعظم من كل شيء", kk: "Алла бәрінен Ұлы", tg: "Аллоҳ бузургтар аз ҳама чиз аст", uz: "Alloh hamma narsadan Buyukdir", ky: "Аллах баарынан Улук", trm: "Allah en büyüktür", zh: "真主至大", hi: "अल्लाह सबसे बड़ा है", ur: "اللہ سب سے بڑا ہے", id: "Allah Maha Besar", fr: "Allah est le Plus Grand", de: "Allah ist der Allgrößte", es: "Allah es el Más Grande" },
+  { a: "لَا إِلَٰهَ إِلَّا اللَّهُ", tr: "La ilaha illallah", ru: "Нет божества, достойного поклонения, кроме Аллаха", en: "There is no deity worthy of worship except Allah", ar: "لا معبود بحق في الوجود إلا الله", kk: "Алладан басқа құлшылыққа лайықты тәңір жоқ", tg: "Ҳеҷ маъбуде барҳақ ҷуз Аллоҳ нест", uz: "Allohdan oʻzga iloh yoʻq", ky: "Аллахтан башка сыйынууга татыктуу зат жок", trm: "Allah'tan başka ilah yoktur", zh: "万物非主，唯有真主", hi: "अल्लाह के सिवा कोई इबादत के लायक़ नहीं", ur: "اللہ کے سوا کوئی معبود نہیں", id: "Tiada tuhan yang berhak disembah selain Allah", fr: "Il n'y a de divinité digne d'adoration qu'Allah", de: "Es gibt keine Gottheit außer Allah", es: "No hay más divinidad que Allah" },
+  { a: "أَسْتَغْفِرُ اللَّهَ", tr: "Astaghfirullah", ru: "Прошу прощения у Всевышнего Аллаха", en: "I seek forgiveness from Allah", ar: "أطلب المغفرة والصفح من الله", kk: "Ұлы Алладан кешірім сұраймын", tg: "Аз Аллоҳ омурзиш металабам", uz: "Allohdan magʻfirat soʻrayman", ky: "Улуу Аллахтан кечирим сурайм", trm: "Allah'tan bağışlanma dilerim", zh: "我向真主求饶恕", hi: "मैं अल्लाह से माफ़ी मांगता हूँ", ur: "میں اللہ سے بخشش مانگتا ہوں", id: "Aku memohon ampun kepada Allah", fr: "Je demande pardon à Allah", de: "Ich bitte Allah um Vergebung", es: "Pido perdón a Allah" },
+  { a: "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ", tr: "Allahumma salli ala Muhammadin wa ala ali Muhammad", ru: "О Аллах, благослови Мухаммада и семейство Мухаммада", en: "O Allah, send blessings upon Muhammad and his family", ar: "الصلاة والسلام على نبينا محمد وآله", kk: "Уа, Алла! Мұхаммедке және оның отбасына салауат ет", tg: "Бор Илоҳо, бар Муҳаммад ва оли ӯ дуруд фирист", uz: "Yo Alloh, Muhammadga va ul zotning oilalariga salavot yubor", ky: "Оо Аллах, Мухаммадга жана анын үй-бүлөсүнө салават-салам жөнөт", trm: "Allah'ım, Muhammed'e ve ailesine salat ve selam eyle", zh: "真主啊，求你赐福穆罕默德及其家属", hi: "ऐ अल्लाह, मुहम्मद और उनके परिवार पर रहमत नाज़िल फ़रमा", ur: "اے اللہ، محمد ﷺ اور آپ کی آل پر رحمت نازل فرما", id: "Ya Allah, limpahkanlah shalawat kepada Muhammad dan keluarganya", fr: "Ô Allah, bénis Muhammad ainsi que sa famille", de: "O Allah, segne Muhammad und seine Familie", es: "Oh Allah, bendice a Muhammad y a su familia" },
+  { a: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", tr: "SubhanAllahi wa bihamdihi", ru: "Пречист Аллах и хвала Ему", en: "Glory and praise be to Allah", ar: "تسبيح الله تعالى وحمده", kk: "Алла пәк және Оған мақтау болсын", tg: "Пок аст Аллоҳ ва ситоиш Ӯрост", uz: "Alloh pokdir va Unga hamd boʻlsin", ky: "Аллах аруу жана Ага мактоолор болсун", trm: "Allah'ı hamd ile tesbih ederim", zh: "赞美真主，一切赞颂全归于他", hi: "अल्लाह पाक है और सारी तारीफ़ उसी के लिए है", ur: "اللہ پاک ہے اور تمام تعریفیں اسی کے لیے ہیں", id: "Maha Suci Allah dan segala puji bagi-Nya", fr: "Gloire et louange à Allah", de: "Gepriesen sei Allah und gelobt sei Er", es: "Gloria y alabanza a Allah" },
+  { a: "سُبْحَانَ اللَّهِ الْعَظِيمِ", tr: "SubhanAllahil-Azim", ru: "Пречист Аллах Великий", en: "Glory be to Allah, the Supreme", ar: "تنزيه الله العظيم الجليل", kk: "Ұлы Алла барлық кемшіліктерден пәк", tg: "Пок аст Аллоҳи Бузург", uz: "Buyuk Alloh pokdir", ky: "Улуу Аллах баарынан аруу", trm: "Yüce Allah her türlü eksiklikten münezzehtir", zh: "赞美伟大的真主", hi: "महान अल्लाह हर कमी से पाक है", ur: "عظمت والا اللہ ہر عیب سے پاک ہے", id: "Maha Suci Allah Yang Maha Agung", fr: "Gloire à Allah, l'Immense", de: "Gepriesen sei Allah, der Allmächtige", es: "Gloria a Allah, el Supremo" },
+  { a: "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", tr: "La hawla wa la quwwata illa billah", ru: "Нет мощи и силы ни у кого, кроме Аллаха", en: "There is no power nor strength except with Allah", ar: "لا تحول ولا قوة إلا بالله", kk: "Алладан басқа ешкімде күш-қуат жоқ", tg: "Ҳеҷ тавону қуввате ҷуз ба ёрии Аллоҳ нест", uz: "Allohdan oʻzga kuch va qudrat yoʻq", ky: "Аллахтан башка эч кимде күч-кубат жок", trm: "Güç ve kuvvet yalnızca Allah'tandır", zh: "无法无力，唯凭真主", hi: "अल्लाह के सिवा कोई ताक़त और क़ुव्वत नहीं", ur: "اللہ کے سوا کوئی طاقت اور قوت نہیں", id: "Tiada daya dan upaya kecuali dengan pertolongan Allah", fr: "Il n'y a de force ni de puissance qu'en Allah", de: "Es gibt keine Macht und keine Kraft außer bei Allah", es: "No hay poder ni fuerza sino en Allah" },
+  { a: "حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ", tr: "Hasbunallahu wa ni'mal-Wakil", ru: "Достаточно нам Аллаха, и Он — прекрасный Покровитель", en: "Allah is Sufficient for us, and He is the Best Disposer of affairs", ar: "الله كافينا ونعم الوكيل", kk: "Бізге Алла жеткілікті, Ол нендей жақсы Уәкіл", tg: "Аллоҳ моро басанда аст ва Ӯ беҳтарин Корсоз аст", uz: "Bizga Allohning Oʻzi kifoya, U naqadar yaxshi Vakil", ky: "Бизге Аллах жетиштүү, Ал эң мыкты Колдоочу", trm: "Allah bize yeter, O ne güzel vekildir", zh: "真主使我们满足，他是最好的监护者", hi: "हमारे लिए अल्लाह काफ़ी है और वह बेहतरीन कारसाज़ है", ur: "ہمارے لیے اللہ کافی ہے اور وہ بہترین کارساز ہے", id: "Cukuplah Allah menjadi Penolong kami dan Dia sebaik-baik Pelindung", fr: "Allah nous suffit, Il est notre meilleur Garant", de: "Allah genügt uns, und Er ist der beste Sachwalter", es: "Allah nos basta y Él es el mejor Protector" },
+  { a: "رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ", tr: "Rabbighfir li wa tub alayya", ru: "Господь мой, прости меня и прими покаяние", en: "My Lord, forgive me and accept my repentance", ar: "طلب المغفرة والتوبة من الله", kk: "Раббым, мені кешір және тәубемді қабыл ет", tg: "Парвардигоро, маро биёмурз ва тавбаамро бипазир", uz: "Robbim, meni magʻfirat qil va tavbamni qabul et", ky: "Раббим, мени кечир жана тообамды кабыл кыл", trm: "Rabbim, beni bağışla ve tövbemi kabul et", zh: "我的主啊，求你饶恕我并接受我的忏悔", hi: "ऐ मेरे रब, मुझे माफ़ कर दे और मेरी तौबा क़बूल फ़रमा", ur: "اے میرے رب، مجھے بخش دے اور میری توبہ قبول فرما", id: "Ya Tuhanku, ampunilah aku dan terimalah taubatku", fr: "Seigneur, pardonne-moi et accepte mon repentir", de: "Mein Herr, vergib mir und nimm meine Reue an", es: "Señor mío, perdóname y acepta mi arrepentimiento" },
+  { a: "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ", tr: "Ya Hayyu Ya Qayyum, birahmatika astaghith", ru: "О Живой, о Вседержитель, к милости Твоей взываю", en: "O Ever-Living, O Sustainer, by Your mercy I seek help", ar: "التوسل إلى الله بأسمائه الحسنى", kk: "Уа, Мәңгі Тірі, уа, Бәрін Меңгеруші! Сенің мейіріміңмен жәрдем сұраймын", tg: "Эй Зиндаи Поянда, ба раҳмати Ту мадад меҷӯям", uz: "Yo Tirik, yo Abadiy Turuvchi Zot, Sening rahmating ila yordam soʻrayman", ky: "Оо Түбөлүк Тирүү, оо Баарын Башкаруучу, Сенин ырайымың менен жардам сурайм", trm: "Ey Hayy ve Kayyum olan Allah'ım, rahmetinle yardım istiyorum", zh: "永生不灭、维持万物的主啊，我凭你的慈悯求援", hi: "ऐ हमेशा ज़िंदा रहने वाले, तेरी रहमत के वास्ते से मदद मांगता हूँ", ur: "اے زندہ و قائم رہنے والے، تیری رحمت کے وسیلے سے مدد مانگتا ہوں", id: "Wahai Yang Maha Hidup, dengan rahmat-Mu aku memohon pertolongan", fr: "Ô Vivant, Ô Subsistant, par Ta miséricorde j'implore secours", de: "O Ewiglebender, durch Deine Barmherzigkeit suche ich Hilfe", es: "Oh Viviente, por Tu misericordia pido auxilio" },
+  { a: "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي", tr: "Allahumma innaka Afuwwun tuhibbul-afwa fa'fu anni", ru: "О Аллах, Ты — Прощающий, любишь прощать, прости меня", en: "O Allah, You are Forgiving and love forgiveness, so forgive me", ar: "دعاء العفو والمغفرة", kk: "Уа, Алла! Расында, Сен Кешірімдісің, кешіруді жақсы көресің, мені кешіре гөр", tg: "Бор Илоҳо, Ту Бахшандаӣ ва бахшиданро дӯст медорӣ, пас маро бибахш", uz: "Yo Alloh, albatta Sen Afv etuvchisan, afv etishni yaxshi koʻrasan, meni afv et", ky: "Оо Аллах, Сен Кечиримдүүсүң, кечирүүнү жакшы көрөсүң, мени кечир", trm: "Allah'ım, Sen affedicisin, affetmeyi seversin, beni de affet", zh: "真主啊，你确是至赦的，你喜爱宽恕，求你宽恕我", hi: "ऐ अल्लाह, बेशक तू माफ़ करने वाला है, माफ़ी को पसंद करता है, मुझे माफ़ कर दे", ur: "اے اللہ، بے شک تو معاف کرنے والا ہے، معافی کو پسند کرتا ہے، مجھے معاف فرما", id: "Ya Allah, Engkau Maha Pemaaf dan mencintai pemaafan, maka maafkanlah aku", fr: "Ô Allah, Tu es Pardonneur et Tu aimes le pardon, pardonne-moi donc", de: "O Allah, Du bist Allverzeihend und liebst das Verzeihen, so vergib mir", es: "Oh Allah, Tú eres Perdonador y amas el perdón, perdóname" },
+  { a: "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَٰهَ إِلَّا هُوَ", tr: "Astaghfirullahal-Azim alladhi la ilaha illa Huwa", ru: "Прошу прощения у Великого Аллаха, кроме Которого нет божества", en: "I seek forgiveness from Allah the Supreme, besides Whom there is no deity", ar: "سيد الاستغفار", kk: "Өзінен басқа тәңір болмаған Ұлы Алладан кешірім сұраймын", tg: "Аз Аллоҳи Бузург, ки ҷуз Ӯ маъбуде нест, омурзиш металабам", uz: "Oʻzidan oʻzga iloh boʻlmagan Buyuk Allohdan magʻfirat soʻrayman", ky: "Өзүнөн башка сыйынууга татыктуу зат болбогон Улуу Аллахтан кечирим сурайм", trm: "Kendisinden başka ilah olmayan Yüce Allah'tan bağışlanma dilerim", zh: "我向伟大的真主求饶恕，除他外绝无应受崇拜者", hi: "मैं उस महान अल्लाह से माफ़ी मांगता हूँ जिसके सिवा कोई इबादत के लायक़ नहीं", ur: "میں اس عظمت والے اللہ سے بخشش مانگتا ہوں جس کے سوا کوئی معبود نہیں", id: "Aku memohon ampun kepada Allah Yang Maha Agung, tiada tuhan selain Dia", fr: "Je demande pardon à Allah l'Immense, en dehors de Qui il n'y a pas de divinité", de: "Ich bitte Allah den Allmächtigen um Vergebung, außer Dem es keine Gottheit gibt", es: "Pido perdón a Allah el Supremo, fuera de Quien no hay divinidad" },
+  { a: "لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ", tr: "La ilaha illa Anta Subhanaka inni kuntu minaz-zalimin", ru: "Нет божества, кроме Тебя, Пречист Ты! Поистине, я был из несправедливых", en: "There is no deity except You; exalted are You. Indeed, I have been of the wrongdoers", ar: "دعاء ذي النون يونس عليه السلام", kk: "Сенен басқа ешбір тәңір жоқ, Сен пәксің! Расында, мен зұлымдық жасаушылардан болдым", tg: "Ҳеҷ маъбуде ҷуз Ту нест, пок ҳастӣ Ту! Ба дурустӣ, ман аз ситамкорон будам", uz: "Sendan oʻzga iloh yoʻq, Sen poksan! Albatta, men zolimlardan boʻldim", ky: "Сенден башка сыйынууга татыктуу зат жок, Сен аруусуң! Чындыгында, мен заалымдардан болдум", trm: "Senden başka ilah yoktur, Sen eksikliklerden uzaksın. Gerçekten ben zalimlerden oldum", zh: "除你之外绝无应受崇拜者，赞颂你超绝万物，我确是不义者", hi: "तेरे सिवा कोई इबादत के लायक़ नहीं, तू पाक है, बेशक मैं ज़ालिमों में से था", ur: "تیرے سوا کوئی معبود نہیں، تو پاک ہے، بے شک میں ظالموں میں سے تھا", id: "Tiada tuhan selain Engkau, Maha Suci Engkau, sungguh aku termasuk orang-orang yang zalim", fr: "Point de divinité à part Toi ! Pureté à Toi ! J'ai été vraiment du nombre des injustes", de: "Es gibt keine Gottheit außer Dir, gepriesen seist Du! Wahrlich, ich gehörte zu den Ungerechten", es: "No hay más divinidad que Tú, glorificado seas. En verdad he sido de los injustos" }
+];
+function detectPhoneLang() {
+  var nav = (navigator.language || navigator.userLanguage || "ru").toLowerCase().slice(0, 2);
+  var supported = ["ru", "en", "ar", "kk", "tg", "uz", "ky", "tr", "zh", "hi", "ur", "id", "fr", "de", "es"];
+  return supported.indexOf(nav) !== -1 ? nav : "ru";
+}
+
+var st = JSON.parse(localStorage.getItem("tp_v6") || "null");
+if (!st) {
+  st = { c: 0, td: 0, tot: 0, g: 33, z: 0, lang: detectPhoneLang(), langChosen: false, th: "t-gold", light: false, snd: true, vib: true, scr: false, rem: true, sIdx: 0, custom: new Array(), logs: new Array(), day: new Date().toDateString(), giftShown: false, duaShown: false };
+}
+if (!st.custom) st.custom = new Array();
+if (!st.logs) st.logs = new Array();
+
+if (st.day !== new Date().toDateString()) {
+  if (st.c > 0) addLogEntry(st.c, st.z, st.day);
+  st.c = 0; st.td = 0; st.giftShown = false; st.day = new Date().toDateString();
+}
+
+var isLocked = false, actx = null, pendingDelType = null, pendingDelVal = 0;
+var devNickTaps = 0, devWaitingZikr = false, devZikrTaps = 0;
+
+// Автоматическая 3D-заставка (сама закрывается через 2.1 секунды, нажимать не нужно)
+setTimeout(function() {
+  var sp = document.getElementById("splash");
+  if (sp) {
+    sp.style.opacity = "0";
+    setTimeout(function() {
+      sp.style.display = "none";
+      if (!st.langChosen) openM("mWelcomeLang");
+    }, 500);
+  }
+}, 2100);
+
+function confirmWelcomeLang() {
+  st.langChosen = true;
+  save();
+  closeM("mWelcomeLang");
+  render();
+}
+
+function save() {
+  try { localStorage.setItem("tp_v6", JSON.stringify(st)); } catch (e) {}
+}
+
+window.addEventListener("beforeunload", save);
+document.addEventListener("visibilitychange", function() { if (document.hidden) save(); });
+
+function getAllZikrs() { return baseZikrs.concat(st.custom); }
+function getT() { return uiDict[st.lang] || uiDict.ru; }
+
+function getZikrMeaning(zObj) {
+  if (st.lang === "tr") return zObj.trm || zObj.en || "";
+  return zObj[st.lang] || zObj.en || zObj.ru || "";
+}
+
+function formatDateTime(ts) {
+  var d = new Date(ts);
+  var dd = ("0" + d.getDate()).slice(-2), mm = ("0" + (d.getMonth() + 1)).slice(-2), yy = d.getFullYear();
+  var hh = ("0" + d.getHours()).slice(-2), min = ("0" + d.getMinutes()).slice(-2);
+  return dd + "." + mm + "." + yy + ", " + hh + ":" + min;
+}
+
+function addLogEntry(cnt, zIdx, customDateStr) {
+  if (cnt <= 0) return;
+  var all = getAllZikrs();
+  var zObj = all[zIdx] || all[0];
+  var nowTs = Date.now();
+  st.logs.unshift({
+    ts: nowTs,
+    dt: customDateStr ? (customDateStr + " (" + formatDateTime(nowTs) + ")") : formatDateTime(nowTs),
+    ar: zObj.a, tr: zObj.tr, cnt: cnt
+  });
+}
+
+function showDua() {
+  document.getElementById("duaTxt").innerText = getT().dua;
+  document.getElementById("duaBanner").classList.add("show");
+}
+function hideDua() {
+  document.getElementById("duaBanner").classList.remove("show");
+}
+
+function tapDevNick() {
+  devNickTaps++;
+  if (devNickTaps === 23) {
+    devNickTaps = 0;
+    devWaitingZikr = true;
+    devZikrTaps = 0;
+    closeM("mSet");
+  }
+}
+
+function checkDevPin() {
+  var val = document.getElementById("devPinInp").value;
+  if (val === "23082010") {
+    closeM("mDevPin");
+    document.getElementById("devPinInp").value = "";
+    document.getElementById("devC").value = st.c;
+    document.getElementById("devTd").value = st.td;
+    document.getElementById("devTot").value = st.tot;
+    openM("mDevPanel");
+  } else {
+    document.getElementById("devPinInp").value = "";
+  }
+}
+
+function applyDevValues() {
+  st.c = Math.max(0, parseInt(document.getElementById("devC").value) || 0);
+  st.td = Math.max(0, parseInt(document.getElementById("devTd").value) || 0);
+  st.tot = Math.max(0, parseInt(document.getElementById("devTot").value) || 0);
+  save(); render(); closeM("mDevPanel");
+}
+
+function devWipeAll() {
+  localStorage.removeItem("tp_v6");
+  st.c = 0; st.td = 0; st.tot = 0; st.logs = new Array(); st.custom = new Array(); st.duaShown = false; st.giftShown = false;
+  save(); render(); closeM("mDevPanel");
+}
+function launchFireworks() {
+  var canvas = document.getElementById("fxCanvas");
+  var ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  var parts = new Array();
+  var colors = ["#fbbf24", "#10b981", "#38bdf8", "#f43f5e", "#fde047", "#c084fc", "#ffffff"];
+
+  for (var b = 0; b < 3; b++) {
+    var cx = canvas.width * (0.25 + b * 0.25);
+    var cy = canvas.height * (0.32 + (b % 2) * 0.14);
+    for (var i = 0; i < 45; i++) {
+      var ang = Math.random() * Math.PI * 2;
+      var z = 0.5 + Math.random() * 1.4;
+      var spd = (2 + Math.random() * 6.5) * z;
+      parts.push({
+        x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.5,
+        z: z, c: colors[(i + b) % colors.length], life: 60 + Math.random() * 30
+      });
+    }
+  }
+
+  function step() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    var alive = false;
+    for (var j = 0; j < parts.length; j++) {
+      var p = parts[j];
+      if (p.life > 0) {
+        alive = true;
+        p.x += p.vx; p.y += p.vy; p.vy += 0.13 * p.z; p.life--;
+        var rad = Math.max(1.5, 4.5 * p.z * (p.life / 80));
+        ctx.save();
+        ctx.shadowBlur = 12 * p.z;
+        ctx.shadowColor = p.c;
+        ctx.fillStyle = p.c;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    if (alive) requestAnimationFrame(step);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  step();
+}
+
+function beep(fin) {
+  if (!st.snd) return;
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.connect(g); g.connect(actx.destination);
+    var f = 250 + (st.sIdx * 65);
+    o.type = (st.sIdx % 2 === 0) ? "triangle" : "sine";
+    o.frequency.setValueAtTime(fin ? f * 1.5 : f, actx.currentTime);
+    g.gain.setValueAtTime(0.32, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.01, actx.currentTime + 0.08);
+    o.start(); o.stop(actx.currentTime + 0.08);
+  } catch (e) {}
+}
+
+function doTap(e) {
+  if (e) e.stopPropagation();
+  var rb = document.getElementById("ringBtn");
+  rb.classList.add("hit");
+  setTimeout(function() { rb.classList.remove("hit"); }, 100);
+
+  if (devWaitingZikr) {
+    devZikrTaps++;
+    if (devZikrTaps === 23) {
+      devWaitingZikr = false;
+      devZikrTaps = 0;
+      openM("mDevPin");
+    }
+  }
+
+  st.c++; st.td++; st.tot++;
+
+  var fin = (st.g > 0 && st.c >= st.g);
+  if (fin) {
+    launchFireworks();
+    addLogEntry(st.c, st.z, null);
+    st.c = 0;
+  }
+
+  if (st.td === 100 && !st.giftShown) {
+    st.giftShown = true;
+    launchFireworks();
+    setTimeout(function() { openM("mGift"); }, 450);
+  }
+
+  if (st.tot >= 1000 && !st.duaShown) {
+    st.duaShown = true;
+    showDua();
+  }
+
+  beep(fin);
+  if (st.vib && navigator.vibrate) navigator.vibrate(fin ? 180 : 25);
+  save(); render();
+}
+
+function screenTap(e) { if (st.scr) doTap(e); }
+
+function lockedAreaTap(e) {
+  if (e.target.id === "unlockBtn") return;
+  if (st.scr) doTap(e);
+}
+
+function lockNow() {
+  isLocked = true;
+  document.body.classList.add("locked");
+  document.getElementById("lockBtn").innerText = "🔒";
+  render();
+}
+
+function unlockNow(e) {
+  if (e) e.stopPropagation();
+  isLocked = false;
+  document.body.classList.remove("locked");
+  document.getElementById("lockBtn").innerText = "🔓";
+  render();
+}
+
+function doMinus() {
+  if (st.c > 0) {
+    st.c--;
+    if (st.td > 0) st.td--;
+    if (st.tot > 0) st.tot--;
+    save(); render();
+  }
+}
+
+function confirmReset() {
+  if (st.c > 0) addLogEntry(st.c, st.z, null);
+  st.c = 0;
+  closeM("mReset");
+  save(); render();
+}
+
+function openM(id) { document.getElementById(id).classList.add("open"); if (id === "mHist") renderHist(); }
+function closeM(id) { document.getElementById(id).classList.remove("open"); }
+
+function setTheme(t) { st.th = t; save(); render(); }
+function toggleLight() { st.light = !st.light; save(); render(); }
+function setLang(l) { st.lang = l; save(); render(); }
+function setGoal(g) { st.g = g; st.c = 0; save(); render(); closeM("mGoal"); }
+function applyCustomGoal() {
+  var v = parseInt(document.getElementById("inpGoal").value);
+  if (!isNaN(v) && v >= 0) { setGoal(v); document.getElementById("inpGoal").value = ""; }
+}
+
+function toggleSnd() { st.snd = !st.snd; save(); render(); }
+function toggleVib() { st.vib = !st.vib; save(); render(); }
+function toggleScr() { st.scr = !st.scr; save(); render(); }
+function toggleRem() { st.rem = !st.rem; save(); render(); }
+
+function saveCustomZikr() {
+  var a = document.getElementById("inAr").value.trim();
+  var t = document.getElementById("inTr").value.trim();
+  var m = document.getElementById("inMn").value.trim();
+  if (!a && !t) return;
+  st.custom.push({ a: a || t, tr: t || a, ru: m, en: m, ar: m, kk: m, tg: m, uz: m, ky: m, trm: m, zh: m, hi: m, ur: m, id: m, fr: m, de: m, es: m });
+  st.z = getAllZikrs().length - 1;
+  document.getElementById("inAr").value = ""; document.getElementById("inTr").value = ""; document.getElementById("inMn").value = "";
+  save(); render(); closeM("mZikr");
+}
+
+function askDeleteOne(idx) {
+  pendingDelType = "one";
+  pendingDelVal = idx;
+  var item = st.logs[idx];
+  document.getElementById("cdDsc").innerText = item.ar + " — " + item.cnt + " (" + item.dt + ")";
+  openM("mConfirmDel");
+}
+
+function askDelPeriod(ms, label) {
+  pendingDelType = "period";
+  pendingDelVal = ms;
+  document.getElementById("cdDsc").innerText = label;
+  closeM("mDelHist");
+  openM("mConfirmDel");
+}
+
+function execDelete() {
+  if (pendingDelType === "one") {
+    st.logs.splice(pendingDelVal, 1);
+  } else if (pendingDelType === "period") {
+    var now = Date.now();
+    if (pendingDelVal === -1) {
+      st.logs = new Array();
+    } else {
+      var kept = new Array();
+      for (var i = 0; i < st.logs.length; i++) {
+        if ((now - st.logs[i].ts) > pendingDelVal) kept.push(st.logs[i]);
+      }
+      st.logs = kept;
+    }
+  }
+  save(); closeM("mConfirmDel"); renderHist();
+}
+function renderHist() {
+  var t = getT();
+  document.getElementById("hHdr").innerText = t.hHdr;
+  document.getElementById("openDelMenuBtn").innerText = t.clrH;
+  var box = document.getElementById("histList");
+  box.innerHTML = "";
+  if (st.logs.length === 0) {
+    box.innerHTML = "<div style='text-align:center;opacity:0.6;padding:20px;'>—</div>";
+    return;
+  }
+  for (var i = 0; i < st.logs.length; i++) {
+    var item = st.logs[i];
+    var row = document.createElement("div");
+    row.className = "hrow";
+    var info = document.createElement("div");
+    info.style.cssText = "flex:1;";
+    var zName = (st.lang === "ar" || st.lang === "ur") ? item.ar : (item.tr + " (" + item.ar + ")");
+    var d1 = document.createElement("div");
+    d1.style.cssText = "font-weight:700;font-size:13px;color:var(--acc);";
+    d1.innerText = zName + " — " + item.cnt;
+    var d2 = document.createElement("div");
+    d2.style.cssText = "font-size:11px;opacity:0.75;margin-top:3px;";
+    d2.innerText = "🕒 " + item.dt;
+    info.appendChild(d1); info.appendChild(d2);
+
+    var delBtn = document.createElement("button");
+    delBtn.className = "del-one";
+    delBtn.innerText = "🗑";
+    delBtn.onclick = (function(index) { return function() { askDeleteOne(index); }; })(i);
+    row.appendChild(info); row.appendChild(delBtn);
+    box.appendChild(row);
+  }
+}
+
+function render() {
+  var bodyCls = st.th + (st.light ? " light" : "") + (isLocked ? " locked" : "");
+  document.body.className = bodyCls;
+  document.body.style.backgroundColor = st.light ? "#eef2f6" : (st.th === "t-emerald" ? "#061712" : (st.th === "t-sapphire" ? "#08101c" : "#120f0a"));
+  document.body.style.color = st.light ? "#111827" : "#f5f5f4";
+
+  var t = getT();
+  var isAr = (st.lang === "ar" || st.lang === "ur");
+  var all = getAllZikrs();
+  if (st.z >= all.length) st.z = 0;
+  var cur = all[st.z];
+
+  document.getElementById("zIdxLbl").innerText = t.zikr + " " + (st.z + 1) + " " + t.of + " " + all.length;
+  document.getElementById("langTag").innerText = st.lang.toUpperCase();
+  document.getElementById("zAr").innerText = cur.a;
+  document.getElementById("zTr").innerText = isAr ? "" : cur.tr;
+  document.getElementById("zMn").innerText = getZikrMeaning(cur);
+
+  document.getElementById("lblToday").innerText = t.today;
+  document.getElementById("lblTotal").innerText = t.total;
+  document.getElementById("vToday").innerText = st.td;
+  document.getElementById("vTotal").innerText = st.tot;
+  document.getElementById("vCount").innerText = st.c;
+
+  var gTxt = st.g === 0 ? "∞" : st.g;
+  document.getElementById("goalPill").innerText = "🎯 " + t.goal + ": " + gTxt;
+
+  var qb = document.getElementById("qScrBtn");
+  qb.innerText = "👆 " + t.scr + ": " + (st.scr ? "ON" : "OFF");
+  qb.classList.toggle("on", st.scr);
+
+  document.getElementById("qDayBtn").innerText = st.light ? ("☀️ " + t.day) : ("🌙 " + t.night);
+
+  var pct100 = Math.min(100, st.td);
+  document.getElementById("d100Txt").innerText = st.td >= 100 ? ("🌟 " + t.giftT) : (t.d100 + ": " + st.td + " / 100");
+  document.getElementById("d100Badge").innerText = st.td >= 100 ? "🎁 ✓" : (pct100 + "%");
+
+  var wrap = document.getElementById("ringBtn");
+  if (st.g === 0) {
+    document.getElementById("vRem").innerText = t.inf + " ∞";
+    wrap.style.setProperty("--prog", "100%");
+  } else {
+    var left = st.g - st.c;
+    var pct = Math.min(100, Math.round((st.c / st.g) * 100));
+    wrap.style.setProperty("--prog", pct + "%");
+    document.getElementById("vRem").innerText = t.rem + ": " + left;
+  }
+
+  document.getElementById("lblHint").innerText = t.tap;
+  document.getElementById("unlockBtn").innerText = t.unlk;
+  document.getElementById("lockModeHint").innerText = st.scr ? t.lckS : t.lckC;
+
+  document.getElementById("btnMinus").innerText = "↩ " + t.undo;
+  document.getElementById("btnReset").innerText = "🔄 " + t.rst;
+
+  document.getElementById("gHdr").innerText = t.gHdr;
+  document.getElementById("rTtl").innerText = t.rTtl;
+  document.getElementById("rDsc").innerText = t.rDsc;
+  document.getElementById("rCan").innerText = t.can;
+  document.getElementById("rYes").innerText = t.yes;
+
+  document.getElementById("giftTtl").innerText = t.giftT;
+  document.getElementById("giftDsc").innerText = t.giftD;
+  document.getElementById("giftOk").innerText = t.giftO;
+
+  document.getElementById("dhHdr").innerText = t.dhHdr;
+  document.getElementById("dhSub").innerText = t.dhSub;
+  document.getElementById("del1h").innerText = t.d1h;
+  document.getElementById("del24h").innerText = t.d24h;
+  document.getElementById("del7d").innerText = t.d7d;
+  document.getElementById("del30d").innerText = t.d30d;
+  document.getElementById("del1y").innerText = t.d1y;
+  document.getElementById("delAll").innerText = t.dAll;
+  document.getElementById("cdTtl").innerText = t.cdTtl;
+  document.getElementById("cdCan").innerText = t.can;
+  document.getElementById("cdYes").innerText = t.del;
+
+  document.getElementById("sHdr").innerText = t.sHdr;
+  document.getElementById("sThemeT").innerText = t.sTh;
+  document.getElementById("thE").innerText = t.thE;
+  document.getElementById("thS").innerText = t.thS;
+  document.getElementById("thG").innerText = t.thG;
+  document.getElementById("sSndT").innerText = t.sSn;
+
+  document.getElementById("btnSnd").innerText = t.snd + ": " + (st.snd ? "ON" : "OFF");
+  document.getElementById("btnSnd").classList.toggle("act", st.snd);
+  document.getElementById("btnVib").innerText = t.vib + ": " + (st.vib ? "ON" : "OFF");
+  document.getElementById("btnVib").classList.toggle("act", st.vib);
+  document.getElementById("btnRem").innerText = t.rem100 + ": " + (st.rem ? "ON" : "OFF");
+  document.getElementById("btnRem").classList.toggle("act", st.rem);
+
+  document.getElementById("zHdr").innerText = t.zHdr;
+  document.getElementById("addHdr").innerText = t.addH;
+  document.getElementById("inAr").placeholder = t.pAr;
+  document.getElementById("inTr").placeholder = t.pTr;
+  document.getElementById("inMn").placeholder = t.pMn;
+  document.getElementById("btnSaveZ").innerText = t.saveZ;
+
+  var sList = soundTranslations[st.lang] || soundTranslations.ru;
+  var sg = document.getElementById("sndGrid");
+  sg.innerHTML = "";
+  for (var i = 0; i < sList.length; i++) {
+    var b = document.createElement("button");
+    b.className = "pill" + (st.sIdx === i ? " act" : "");
+    b.innerText = sList[i];
+    b.onclick = (function(idx) { return function() { st.sIdx = idx; beep(false); save(); render(); }; })(i);
+    sg.appendChild(b);
+  }
+
+  var lg = document.getElementById("langGrid");
+  var wlg = document.getElementById("welcomeLangGrid");
+  lg.innerHTML = "";
+  wlg.innerHTML = "";
+  for (var k = 0; k < langs.length; k++) {
+    var lb = document.createElement("button");
+    lb.className = "pill" + (st.lang === langs[k].code ? " act" : "");
+    lb.innerText = langs[k].name;
+    lb.onclick = (function(code) { return function() { setLang(code); }; })(langs[k].code);
+    lg.appendChild(lb);
+
+    var wb = document.createElement("button");
+    wb.className = "pill" + (st.lang === langs[k].code ? " act" : "");
+    wb.innerText = langs[k].name;
+    wb.onclick = (function(code) { return function() { setLang(code); }; })(langs[k].code);
+    wlg.appendChild(wb);
+  }
+
+  var zl = document.getElementById("zList");
+  zl.innerHTML = "";
+  for (var j = 0; j < all.length; j++) {
+    var item = document.createElement("div");
+    item.className = "zitem" + (st.z === j ? " act" : "");
+    var dAr = document.createElement("div");
+    dAr.style.cssText = "font-size:20px;color:var(--acc);margin-bottom:4px;";
+    dAr.innerText = all[j].a;
+    var dTr = document.createElement("div");
+    dTr.style.cssText = "font-size:13.5px;font-weight:700;";
+    dTr.innerText = isAr ? "" : all[j].tr;
+    var dMn = document.createElement("div");
+    dMn.style.cssText = "font-size:12px;opacity:0.75;";
+    dMn.innerText = getZikrMeaning(all[j]);
+    item.appendChild(dAr);
+    if (!isAr) item.appendChild(dTr);
+    item.appendChild(dMn);
+    item.onclick = (function(idx) { return function() { st.z = idx; save(); render(); closeM("mZikr"); }; })(j);
+    zl.appendChild(item);
+  }
+}
+
+window.addEventListener("load", function() {
+  document.addEventListener("contextmenu", function(e) { e.preventDefault(); });
+  setInterval(function() {
+    var bad = document.querySelectorAll("iframe, [id*='ads'], [class*='ads']");
+    for (var i = 0; i < bad.length; i++) {
+      if (bad[i].parentNode) bad[i].parentNode.removeChild(bad[i]);
+    }
+  }, 2000);
+});
+
+setInterval(function() {
+  if (st.rem && st.td < 100 && "Notification" in window) {
+    if (Notification.permission === "granted") {
+      new Notification("Tasbih Pro 📿", { body: getT().d100 + " (" + st.td + "/100)" });
+    } else if (Notification.permission !== "denied") {
+      Notification.requestPermission();
+    }
+  }
+}, 14400000);
+
+render();
+</script>
+</body>
+</html>
