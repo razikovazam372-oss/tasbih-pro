@@ -1,0 +1,6 @@
+{
+  "appId": "com.tasbihpro.app",
+  "appName": "TASBIH PRO",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
