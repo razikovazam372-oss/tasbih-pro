@@ -18,43 +18,8 @@ jobs:
       - run: |
           npm install
           npx cap add android
-          python3 -c '
-          import math, os, shutil
-          from PIL import Image, ImageDraw
-          img = Image.new("RGBA", (512, 512), (5, 10, 22, 255))
-          d = ImageDraw.Draw(img)
-          for r in range(180, 10, -5):
-              alpha = int(80 * (1 - r/180))
-              ov = Image.new("RGBA", (512, 512), (0,0,0,0))
-              ImageDraw.Draw(ov).ellipse((256-r, 230-r, 256+r, 230+r), fill=(255, 200, 80, alpha))
-              img = Image.alpha_composite(img, ov)
-          d = ImageDraw.Draw(img)
-          d.ellipse((133, 107, 379, 353), outline=(184, 132, 53, 180), width=3)
-          for i in range(18):
-              if i == 9: continue
-              ang = math.radians(i * 20 - 90)
-              x = 256 + 123 * math.cos(ang)
-              y = 230 + 123 * math.sin(ang)
-              d.ellipse((x-13, y-13, x+13, y+13), fill=(227, 168, 75, 255), outline=(122, 75, 18, 255), width=2)
-              d.ellipse((x-7, y-7, x-1, y-1), fill=(255, 244, 212, 255))
-          d.ellipse((241, 338, 271, 368), fill=(230, 223, 213, 255), outline=(158, 146, 130, 255), width=2)
-          d.ellipse((249, 368, 263, 382), fill=(242, 184, 75, 255))
-          d.polygon([(249, 382), (263, 382), (271, 435), (241, 435)], fill=(242, 184, 75, 255))
-          d.ellipse((210, 180, 310, 280), fill=(242, 184, 75, 255))
-          d.ellipse((230, 185, 315, 275), fill=(10, 18, 36, 255))
-          pts = []
-          for i in range(10):
-              r = 24 if i % 2 == 0 else 10
-              a = math.radians(i * 36 - 90)
-              pts.append((290 + r * math.cos(a), 225 + r * math.sin(a)))
-          d.polygon(pts, fill=(255, 230, 130, 255))
-          img.save("icon.png")
-          shutil.rmtree("android/app/src/main/res/mipmap-anydpi-v26", ignore_errors=True)
-          for root, dirs, files in os.walk("android/app/src/main/res"):
-              for f in files:
-                  if f in ("ic_launcher.png", "ic_launcher_round.png"):
-                      shutil.copy("icon.png", os.path.join(root, f))
-          '
+          python3 -m pip install pillow
+          python3 -c 'import math,os,shutil;from PIL import Image,ImageDraw;img=Image.new("RGBA",(512,512),(5,10,22,255));d=ImageDraw.Draw(img);d.ellipse((133,107,379,353),outline=(184,132,53,255),width=4);[d.ellipse((256+123*math.cos(math.radians(i*20-90))-13,230+123*math.sin(math.radians(i*20-90))-13,256+123*math.cos(math.radians(i*20-90))+13,230+123*math.sin(math.radians(i*20-90))+13),fill=(227,168,75,255),outline=(122,75,18,255),width=2) for i in range(18) if i!=9];d.ellipse((241,338,271,368),fill=(230,223,213,255));d.polygon([(249,382),(263,382),(271,435),(241,435)],fill=(242,184,75,255));d.ellipse((210,180,310,280),fill=(242,184,75,255));d.ellipse((230,185,315,275),fill=(5,10,22,255));d.polygon([(290+(24 if i%2==0 else 10)*math.cos(math.radians(i*36-90)),225+(24 if i%2==0 else 10)*math.sin(math.radians(i*36-90))) for i in range(10)],fill=(255,230,130,255));img.save("icon.png");shutil.rmtree("android/app/src/main/res/mipmap-anydpi-v26",ignore_errors=True);[shutil.copy("icon.png",os.path.join(r,f)) for r,_,fs in os.walk("android/app/src/main/res") for f in fs if f in("ic_launcher.png","ic_launcher_round.png")]'
           npx cap sync android
       - run: |
           keytool -genkey -v -keystore release.keystore -alias tasbihkey -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=TASBIH PRO, OU=Dev, O=App, L=City, S=State, C=US"
