@@ -16,13 +16,45 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
       - run: |
-          sudo apt-get update && sudo apt-get install -y librsvg2-bin
           npm install
           npx cap add android
-          echo '<svg xmlns="http://w3.org" viewBox="0 0 1024 1024" width="1024" height="1024"><defs><radialGradient id="bg" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="#0d1b33"/><stop offset="100%" stop-color="#040812"/></radialGradient><radialGradient id="goldGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffd56b" stop-opacity="0.45"/><stop offset="100%" stop-color="#ffd56b" stop-opacity="0"/></radialGradient><radialGradient id="bead" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fff4d4"/><stop offset="45%" stop-color="#e3a84b"/><stop offset="100%" stop-color="#7a4b12"/></radialGradient><radialGradient id="pearl" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="60%" stop-color="#e6dfd5"/><stop offset="100%" stop-color="#9e9282"/></radialGradient><linearGradient id="goldMetal" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff0a6"/><stop offset="50%" stop-color="#f2b84b"/><stop offset="100%" stop-color="#a86b18"/></linearGradient></defs><rect width="1024" height="1024" fill="url(#bg)"/><circle cx="512" cy="460" r="340" fill="url(#goldGlow)"/><circle cx="512" cy="460" r="245" fill="none" stroke="#b88435" stroke-width="5" opacity="0.6"/><g fill="url(#bead)"><circle cx="512" cy="215" r="26"/><circle cx="595" cy="230" r="26"/><circle cx="668" cy="272" r="26"/><circle cx="722" cy="336" r="26"/><circle cx="752" cy="415" r="26"/><circle cx="752" cy="500" r="26"/><circle cx="722" cy="580" r="26"/><circle cx="668" cy="645" r="26"/><circle cx="595" cy="688" r="26"/><circle cx="429" cy="688" r="26"/><circle cx="356" cy="645" r="26"/><circle cx="302" cy="580" r="26"/><circle cx="272" cy="500" r="26"/><circle cx="272" cy="415" r="26"/><circle cx="302" cy="336" r="26"/><circle cx="356" cy="272" r="26"/><circle cx="429" cy="230" r="26"/></g><circle cx="512" cy="705" r="30" fill="url(#pearl)"/><circle cx="512" cy="748" r="14" fill="url(#goldMetal)"/><path d="M498 762 L526 762 L542 865 L482 865 Z" fill="url(#goldMetal)"/><line x1="502" y1="765" x2="494" y2="865" stroke="#7a4b12" stroke-width="3"/><line x1="512" y1="765" x2="512" y2="865" stroke="#7a4b12" stroke-width="3"/><line x1="522" y1="765" x2="530" y2="865" stroke="#7a4b12" stroke-width="3"/><path d="M535 365 A 105 105 0 1 0 535 555 A 85 85 0 1 1 535 365 Z" fill="url(#goldMetal)"/><polygon points="585,415 598,448 634,448 605,468 616,502 585,482 554,502 565,468 536,448 572,448" fill="url(#goldMetal)"/></svg>' > icon.svg
-          rsvg-convert -w 512 -h 512 icon.svg -o icon.png
-          rm -rf android/app/src/main/res/mipmap-anydpi-v26
-          for dir in android/app/src/main/res/mipmap-*; do cp icon.png "$dir/ic_launcher.png"; cp icon.png "$dir/ic_launcher_round.png"; done
+          python3 -c '
+          import math, os, shutil
+          from PIL import Image, ImageDraw
+          img = Image.new("RGBA", (512, 512), (5, 10, 22, 255))
+          d = ImageDraw.Draw(img)
+          for r in range(180, 10, -5):
+              alpha = int(80 * (1 - r/180))
+              ov = Image.new("RGBA", (512, 512), (0,0,0,0))
+              ImageDraw.Draw(ov).ellipse((256-r, 230-r, 256+r, 230+r), fill=(255, 200, 80, alpha))
+              img = Image.alpha_composite(img, ov)
+          d = ImageDraw.Draw(img)
+          d.ellipse((133, 107, 379, 353), outline=(184, 132, 53, 180), width=3)
+          for i in range(18):
+              if i == 9: continue
+              ang = math.radians(i * 20 - 90)
+              x = 256 + 123 * math.cos(ang)
+              y = 230 + 123 * math.sin(ang)
+              d.ellipse((x-13, y-13, x+13, y+13), fill=(227, 168, 75, 255), outline=(122, 75, 18, 255), width=2)
+              d.ellipse((x-7, y-7, x-1, y-1), fill=(255, 244, 212, 255))
+          d.ellipse((241, 338, 271, 368), fill=(230, 223, 213, 255), outline=(158, 146, 130, 255), width=2)
+          d.ellipse((249, 368, 263, 382), fill=(242, 184, 75, 255))
+          d.polygon([(249, 382), (263, 382), (271, 435), (241, 435)], fill=(242, 184, 75, 255))
+          d.ellipse((210, 180, 310, 280), fill=(242, 184, 75, 255))
+          d.ellipse((230, 185, 315, 275), fill=(10, 18, 36, 255))
+          pts = []
+          for i in range(10):
+              r = 24 if i % 2 == 0 else 10
+              a = math.radians(i * 36 - 90)
+              pts.append((290 + r * math.cos(a), 225 + r * math.sin(a)))
+          d.polygon(pts, fill=(255, 230, 130, 255))
+          img.save("icon.png")
+          shutil.rmtree("android/app/src/main/res/mipmap-anydpi-v26", ignore_errors=True)
+          for root, dirs, files in os.walk("android/app/src/main/res"):
+              for f in files:
+                  if f in ("ic_launcher.png", "ic_launcher_round.png"):
+                      shutil.copy("icon.png", os.path.join(root, f))
+          '
           npx cap sync android
       - run: |
           keytool -genkey -v -keystore release.keystore -alias tasbihkey -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=TASBIH PRO, OU=Dev, O=App, L=City, S=State, C=US"
