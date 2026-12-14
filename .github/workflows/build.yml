@@ -16,72 +16,12 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
       - run: |
+          sudo apt-get update && sudo apt-get install -y librsvg2-bin
           npm install
-          npm install -D @capacitor/assets sharp
+          npm install -D @capacitor/assets
           mkdir -p assets
-          cat << 'EOF' > assets/icon.svg
-          <svg xmlns="http://w3.org" viewBox="0 0 1024 1024" width="1024" height="1024">
-            <defs>
-              <radialGradient id="bg" cx="50%" cy="50%" r="70%">
-                <stop offset="0%" stop-color="#0d1b33"/>
-                <stop offset="100%" stop-color="#040812"/>
-              </radialGradient>
-              <radialGradient id="goldGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#ffd56b" stop-opacity="0.45"/>
-                <stop offset="100%" stop-color="#ffd56b" stop-opacity="0"/>
-              </radialGradient>
-              <radialGradient id="bead" cx="35%" cy="35%" r="65%">
-                <stop offset="0%" stop-color="#fff4d4"/>
-                <stop offset="45%" stop-color="#e3a84b"/>
-                <stop offset="100%" stop-color="#7a4b12"/>
-              </radialGradient>
-              <radialGradient id="pearl" cx="35%" cy="35%" r="65%">
-                <stop offset="0%" stop-color="#ffffff"/>
-                <stop offset="60%" stop-color="#e6dfd5"/>
-                <stop offset="100%" stop-color="#9e9282"/>
-              </radialGradient>
-              <linearGradient id="goldMetal" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#fff0a6"/>
-                <stop offset="50%" stop-color="#f2b84b"/>
-                <stop offset="100%" stop-color="#a86b18"/>
-              </linearGradient>
-            </defs>
-            <rect width="1024" height="1024" fill="url(#bg)"/>
-            <circle cx="512" cy="460" r="340" fill="url(#goldGlow)"/>
-            <circle cx="512" cy="460" r="245" fill="none" stroke="#b88435" stroke-width="5" opacity="0.6"/>
-            <!-- Бусины чёток -->
-            <g fill="url(#bead)">
-              <circle cx="512" cy="215" r="26"/>
-              <circle cx="595" cy="230" r="26"/>
-              <circle cx="668" cy="272" r="26"/>
-              <circle cx="722" cy="336" r="26"/>
-              <circle cx="752" cy="415" r="26"/>
-              <circle cx="752" cy="500" r="26"/>
-              <circle cx="722" cy="580" r="26"/>
-              <circle cx="668" cy="645" r="26"/>
-              <circle cx="595" cy="688" r="26"/>
-              <circle cx="429" cy="688" r="26"/>
-              <circle cx="356" cy="645" r="26"/>
-              <circle cx="302" cy="580" r="26"/>
-              <circle cx="272" cy="500" r="26"/>
-              <circle cx="272" cy="415" r="26"/>
-              <circle cx="302" cy="336" r="26"/>
-              <circle cx="356" cy="272" r="26"/>
-              <circle cx="429" cy="230" r="26"/>
-            </g>
-            <!-- Центральная жемчужина и кисточка -->
-            <circle cx="512" cy="705" r="30" fill="url(#pearl)"/>
-            <circle cx="512" cy="748" r="14" fill="url(#goldMetal)"/>
-            <path d="M498 762 L526 762 L542 865 L482 865 Z" fill="url(#goldMetal)"/>
-            <line x1="502" y1="765" x2="494" y2="865" stroke="#7a4b12" stroke-width="3"/>
-            <line x1="512" y1="765" x2="512" y2="865" stroke="#7a4b12" stroke-width="3"/>
-            <line x1="522" y1="765" x2="530" y2="865" stroke="#7a4b12" stroke-width="3"/>
-            <!-- Полумесяц и звезда -->
-            <path d="M535 365 A 105 105 0 1 0 535 555 A 85 85 0 1 1 535 365 Z" fill="url(#goldMetal)"/>
-            <polygon points="585,415 598,448 634,448 605,468 616,502 585,482 554,502 565,468 536,448 572,448" fill="url(#goldMetal)"/>
-          </svg>
-          EOF
-          node -e 'const sharp = require("sharp"); sharp("assets/icon.svg").png().toFile("assets/icon.png");'
+          echo '<svg xmlns="http://w3.org" viewBox="0 0 1024 1024" width="1024" height="1024"><defs><radialGradient id="bg" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="#0d1b33"/><stop offset="100%" stop-color="#040812"/></radialGradient><radialGradient id="goldGlow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffd56b" stop-opacity="0.45"/><stop offset="100%" stop-color="#ffd56b" stop-opacity="0"/></radialGradient><radialGradient id="bead" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fff4d4"/><stop offset="45%" stop-color="#e3a84b"/><stop offset="100%" stop-color="#7a4b12"/></radialGradient><radialGradient id="pearl" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="60%" stop-color="#e6dfd5"/><stop offset="100%" stop-color="#9e9282"/></radialGradient><linearGradient id="goldMetal" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fff0a6"/><stop offset="50%" stop-color="#f2b84b"/><stop offset="100%" stop-color="#a86b18"/></linearGradient></defs><rect width="1024" height="1024" fill="url(#bg)"/><circle cx="512" cy="460" r="340" fill="url(#goldGlow)"/><circle cx="512" cy="460" r="245" fill="none" stroke="#b88435" stroke-width="5" opacity="0.6"/><g fill="url(#bead)"><circle cx="512" cy="215" r="26"/><circle cx="595" cy="230" r="26"/><circle cx="668" cy="272" r="26"/><circle cx="722" cy="336" r="26"/><circle cx="752" cy="415" r="26"/><circle cx="752" cy="500" r="26"/><circle cx="722" cy="580" r="26"/><circle cx="668" cy="645" r="26"/><circle cx="595" cy="688" r="26"/><circle cx="429" cy="688" r="26"/><circle cx="356" cy="645" r="26"/><circle cx="302" cy="580" r="26"/><circle cx="272" cy="500" r="26"/><circle cx="272" cy="415" r="26"/><circle cx="302" cy="336" r="26"/><circle cx="356" cy="272" r="26"/><circle cx="429" cy="230" r="26"/></g><circle cx="512" cy="705" r="30" fill="url(#pearl)"/><circle cx="512" cy="748" r="14" fill="url(#goldMetal)"/><path d="M498 762 L526 762 L542 865 L482 865 Z" fill="url(#goldMetal)"/><line x1="502" y1="765" x2="494" y2="865" stroke="#7a4b12" stroke-width="3"/><line x1="512" y1="765" x2="512" y2="865" stroke="#7a4b12" stroke-width="3"/><line x1="522" y1="765" x2="530" y2="865" stroke="#7a4b12" stroke-width="3"/><path d="M535 365 A 105 105 0 1 0 535 555 A 85 85 0 1 1 535 365 Z" fill="url(#goldMetal)"/><polygon points="585,415 598,448 634,448 605,468 616,502 585,482 554,502 565,468 536,448 572,448" fill="url(#goldMetal)"/></svg>' > assets/icon.svg
+          rsvg-convert -w 1024 -h 1024 assets/icon.svg -o assets/icon.png
           npx cap add android
           npx capacitor-assets generate --android
           npx cap sync android
@@ -98,4 +38,3 @@ jobs:
         with:
           name: TASBIH-PRO-keystore
           path: release.keystore
-
